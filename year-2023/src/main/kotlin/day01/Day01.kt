@@ -9,8 +9,6 @@ import java.io.File
 
 fun main() {
     day(n = 1) {
-
-        println(File("./").absolutePath)
         part1 { input ->
             solve1(input)
         }

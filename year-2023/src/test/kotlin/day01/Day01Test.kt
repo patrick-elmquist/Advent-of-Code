@@ -33,7 +33,6 @@ class Day01Test {
 
         @Test
         fun `Real input`() {
-            println(File("./").absolutePath)
             assertEquals(53_221, solve2(actual()))
         }
     }
