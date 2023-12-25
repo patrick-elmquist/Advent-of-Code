@@ -6,4 +6,4 @@ Solutions for Advent of Code written in Kotlin.
 
 # TODO
 - Need to define the year per module, now it's hardcoded to 2023
-- 
+- Need to figure out a better format to be able to unit test solvers
