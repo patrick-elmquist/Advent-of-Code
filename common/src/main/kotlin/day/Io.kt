@@ -14,29 +14,22 @@ import java.io.File
 import java.util.*
 
 private const val DEFAULT_ROOT = "./"
-private const val YEAR = 2023
-private const val PATH_RESOURCES = "inputs/$YEAR/day%s/"
-private const val URL_FORMAT_INPUT = "https://adventofcode.com/$YEAR/day/%d/input"
+private const val PATH_RESOURCES = "inputs/%d/day%s/"
+private const val URL_FORMAT_INPUT = "https://adventofcode.com/%d/day/%d/input"
 private const val FILENAME_FORMAT_INPUT = "input-day-%s.txt"
 private const val FILENAME_FORMAT_TEST = "test-day-%s-%d.txt"
 private const val FILENAME_PROPERTIES = "local.properties"
 private const val PROPERTY_KEY_SESSION = "session"
 
-fun inputFileFor(day: Int): File =
-    inputFileFor(day = day, root = DEFAULT_ROOT)
+fun inputFileFor(year:Int, day: Int, root: String?): File =
+    File("${root ?: DEFAULT_ROOT}${resolvePath(year, day)}/${resolveInputFile(day)}")
 
-fun inputFileFor(day: Int, root: String): File =
-    File("$root${resolvePath(day)}/${resolveInputFile(day)}")
+fun testFileFor(year: Int, day: Int, n: Int, root: String?): File =
+    File("${root ?: DEFAULT_ROOT}${resolvePath(year, day)}/${resolveTestFile(day, n)}")
 
-fun testFileFor(day: Int, n: Int): File =
-    testFileFor(day = day, n = n, root = DEFAULT_ROOT)
-
-fun testFileFor(day: Int, n: Int, root: String): File =
-    File("$root${resolvePath(day)}/${resolveTestFile(day, n)}")
-
-suspend fun makeSureInputFileIsAvailable(day: Int): Boolean {
+suspend fun makeSureInputFileIsAvailable(year: Int, day: Int): Boolean {
     val filename = resolveInputFile(day)
-    val inputFile = File("$DEFAULT_ROOT${resolvePath(day)}/$filename")
+    val inputFile = File("$DEFAULT_ROOT${resolvePath(year, day)}/$filename")
     if (inputFile.isNonEmptyFile) {
         return true
     } else {
@@ -52,7 +45,7 @@ suspend fun makeSureInputFileIsAvailable(day: Int): Boolean {
             level = LogLevel.NONE
         }
     }
-    val response = client.get(URL_FORMAT_INPUT.format(day)) {
+    val response = client.get(URL_FORMAT_INPUT.format(year, day)) {
         header("Cookie", "session=$session")
     }
     if (response.status == HttpStatusCode.NotFound) {
@@ -81,7 +74,7 @@ private fun readSessionFromProperties(): String? {
     }
 }
 
-private fun resolvePath(day: Int) = PATH_RESOURCES.format(day.zeroPad())
+private fun resolvePath(year: Int, day: Int) = PATH_RESOURCES.format(year, day.zeroPad())
 
 private fun resolveTestFile(day: Int, n: Int) = FILENAME_FORMAT_TEST.format(day.zeroPad(), n)
 

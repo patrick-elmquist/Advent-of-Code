@@ -5,11 +5,14 @@ import grid
 import java.io.File
 
 data class Input(val lines: List<String>) {
-    constructor(file: File) : this(file.readLines())
-    constructor(day: Int) : this(inputFileFor(day = day))
-    constructor(day: Int, root: String) : this(inputFileFor(day = day, root = root))
-    constructor(day: Int, test: Int) : this(testFileFor(day = day, n = test))
-    constructor(day: Int, test: Int, root: String) : this(testFileFor(day = day, n = test, root = root))
+    constructor(file: File) :
+            this(file.readLines())
+
+    constructor(year: Int, day: Int, root: String? = null) :
+            this(inputFileFor(year = year, day = day, root = root))
+
+    constructor(year: Int, day: Int, test: Int, root: String? = null) :
+            this(testFileFor(year = year, day = day, n = test, root = root))
 
     companion object
 }

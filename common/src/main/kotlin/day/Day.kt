@@ -7,24 +7,26 @@ import kotlin.time.measureTimedValue
 
 typealias Solver = (Input) -> Any?
 
-fun day(
-    n: Int,
-    block: Sheet.() -> Unit
+fun solution(
+    day: Int,
+    year: Int,
+    block: Sheet.() -> Unit,
 ) = runBlocking {
-    if (makeSureInputFileIsAvailable(day = n)) {
-        collectSolutions(n, block).verifyAndRun(input = Input(day = n))
+    if (makeSureInputFileIsAvailable(year = year, day = day)) {
+        collectSolutions(year, day, block).verifyAndRun(Input(year = year, day = day))
     } else {
         println("Input file is not available")
     }
 }
 
 private inline fun collectSolutions(
+    year: Int,
     day: Int,
     block: Sheet.() -> Unit
-) = Sheet(day = day).apply(block)
+) = Sheet(year = year, day = day).apply(block)
 
 private inline fun Sheet.verifyAndRun(input: Input) {
-    println("Day $day")
+    println("[$year] Day $day")
     val hasTests = parts.any { it.config.tests.isNotEmpty() }
     parts.forEachIndexed { i, (solution, config) ->
         val n = i + 1

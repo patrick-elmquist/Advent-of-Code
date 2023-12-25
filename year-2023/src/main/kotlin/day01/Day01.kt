@@ -1,14 +1,13 @@
 package day01
 
 import day.Input
-import day.day
-import java.io.File
+import day.day2023
 
 // answer #1: 55834
 // answer #2: 53221
 
 fun main() {
-    day(n = 1) {
+    day2023(n = 1) {
         part1 { input ->
             solve1(input)
         }
