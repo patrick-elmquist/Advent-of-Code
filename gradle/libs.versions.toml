@@ -1,0 +1,14 @@
+[versions]
+kotlin = "1.9.21"
+ktor = "2.3.6"
+logback = "1.4.12"
+z3 = "4.12.2.1"
+
+[libraries]
+ktor-client-java = { group ="io.ktor", name="ktor-client-java", version.ref="ktor" }
+ktor-client-logging-jvm = { group ="io.ktor", name="ktor-client-logging-jvm", version.ref="ktor" }
+logback-classic = { group ="ch.qos.logback", name="logback-classic", version.ref="logback" }
+z3-turnkey = { group ="tools.aqua", name="z3-turnkey", version.ref="z3" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

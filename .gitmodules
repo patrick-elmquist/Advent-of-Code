@@ -1,0 +1,4 @@
+[submodule "inputs"]
+	path = inputs
+	url = git@github.com:patrick-elmquist/Advent-of-Code-Inputs.git
+	branch = main
