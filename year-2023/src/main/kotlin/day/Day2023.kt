@@ -1,4 +1,5 @@
 package day
+
 fun day2023(
     n: Int,
     block: Sheet.() -> Unit,

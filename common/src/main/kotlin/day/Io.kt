@@ -27,6 +27,8 @@ fun inputFileFor(year:Int, day: Int, root: String?): File =
 fun testFileFor(year: Int, day: Int, n: Int, root: String?): File =
     File("${root ?: DEFAULT_ROOT}${resolvePath(year, day)}/${resolveTestFile(day, n)}")
 
+// TODO should split up this class into one for the Ktor stuff and
+//      one for file handling
 suspend fun makeSureInputFileIsAvailable(year: Int, day: Int): Boolean {
     val filename = resolveInputFile(day)
     val inputFile = File("$DEFAULT_ROOT${resolvePath(year, day)}/$filename")

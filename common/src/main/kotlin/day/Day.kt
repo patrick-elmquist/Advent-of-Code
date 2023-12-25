@@ -7,9 +7,12 @@ import kotlin.time.measureTimedValue
 
 typealias Solver = (Input) -> Any?
 
+// TODO Should probably redo this so it creates and actual Day
+//      instance and break out the test and run code into smaller
+//      classes that are easier to understand
 fun solution(
-    day: Int,
     year: Int,
+    day: Int,
     block: Sheet.() -> Unit,
 ) = runBlocking {
     if (makeSureInputFileIsAvailable(year = year, day = day)) {
