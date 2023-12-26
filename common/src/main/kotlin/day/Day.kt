@@ -8,9 +8,23 @@ import util.Network
 
 typealias Solver = (Input) -> Any?
 
+@JvmInline
+value class Year(val number: Int){
+    init {
+        require(number.toString().length == 4)
+    }
+}
+
+@JvmInline
+value class Day(val number: Int){
+    init {
+        require(number in 1..25)
+    }
+}
+
 fun solution(
-    year: Int,
-    day: Int,
+    year: Year,
+    day: Day,
     block: Sheet.() -> Unit,
 ) = runBlocking {
     if (Network.fetchInputFileIfNeeded(year = year, day = day)) {

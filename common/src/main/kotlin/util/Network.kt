@@ -1,5 +1,7 @@
 package util
 
+import day.Day
+import day.Year
 import util.Properties.Key
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -15,7 +17,7 @@ import kotlinx.coroutines.withContext
 object Network {
     private const val URL_FORMAT_INPUT = "https://adventofcode.com/%d/day/%d/input"
 
-    suspend fun fetchInputFileIfNeeded(year: Int, day: Int): Boolean {
+    suspend fun fetchInputFileIfNeeded(year: Year, day: Day): Boolean {
         val inputFile = Files.inputFile(year = year, day = day)
         if (Files.isNonEmpty(inputFile)) {
             return true
@@ -32,7 +34,7 @@ object Network {
                 level = LogLevel.NONE
             }
         }
-        val response = client.get(URL_FORMAT_INPUT.format(year, day)) {
+        val response = client.get(URL_FORMAT_INPUT.format(year.number, day.number)) {
             header("Cookie", "session=$session")
         }
 
