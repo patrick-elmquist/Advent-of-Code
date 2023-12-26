@@ -9,10 +9,10 @@ data class Input(val lines: List<String>) {
     constructor(file: File) :
             this(file.readLines())
 
-    constructor(year: Int, day: Int, root: String? = null) :
+    constructor(year: Year, day: Day, root: String? = null) :
             this(Files.inputFile(year = year, day = day, root = root))
 
-    constructor(year: Int, day: Int, test: Int, root: String? = null) :
+    constructor(year: Year, day: Day, test: Int, root: String? = null) :
             this(Files.testFile(year = year, day = day, n = test, root = root))
 
     companion object

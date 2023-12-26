@@ -8,40 +8,38 @@ import util.Network
 
 typealias Solver = (Input) -> Any?
 
+// TODO should I combine these into one at some point
+//      as they are sent together basically everywhere except
+//      for in Day2023
 @JvmInline
-value class Year(val number: Int){
+value class Year(val number: Int) {
     init {
         require(number.toString().length == 4)
     }
 }
 
 @JvmInline
-value class Day(val number: Int){
+value class Day(val number: Int) {
     init {
         require(number in 1..25)
     }
 }
 
-fun solution(
-    year: Year,
-    day: Day,
-    block: Sheet.() -> Unit,
-) = runBlocking {
-    if (Network.fetchInputFileIfNeeded(year = year, day = day)) {
-        collectSolutions(year, day, block).verifyAndRun(Input(year = year, day = day))
-    } else {
-        println("Input file is not available")
+fun solution(year: Year, day: Day, block: Sheet.() -> Unit) =
+    runBlocking {
+        if (Network.fetchInputFileIfNeeded(year, day)) {
+            collectSolutions(year, day, block).verifyAndRun(Input(year, day))
+        } else {
+            println("Input file is not available")
+        }
     }
-}
 
-private inline fun collectSolutions(
-    year: Int,
-    day: Int,
-    block: Sheet.() -> Unit
-) = Sheet(year = year, day = day).apply(block)
+private inline fun collectSolutions(year: Year, day: Day, block: Sheet.() -> Unit) =
+    Sheet(year, day).apply(block)
 
 private inline fun Sheet.verifyAndRun(input: Input) {
-    println("[$year] Day $day")
+    println("[${year.number}] Day ${day.number}")
+    println()
     val hasTests = parts.any { it.config.tests.isNotEmpty() }
     parts.forEachIndexed { i, (solution, config) ->
         val n = i + 1

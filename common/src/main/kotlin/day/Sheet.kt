@@ -1,6 +1,6 @@
 package day
 
-class Sheet(val year: Int, val day: Int) {
+class Sheet(val year: Year, val day: Day) {
     private lateinit var solver1: Solver
     private lateinit var config1: Config
 
@@ -31,7 +31,7 @@ class Sheet(val year: Int, val day: Int) {
 }
 
 @Suppress("unused")
-class ConfigBuilder(private val year: Int, private val day: Int) {
+class ConfigBuilder(private val year: Year, private val day: Day) {
     val run: TestBuilder get() = TestBuilder()
     val expect: ConfigBuilder get() = this
 
