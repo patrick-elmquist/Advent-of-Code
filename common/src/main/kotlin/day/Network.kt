@@ -1,0 +1,58 @@
+package day
+
+import day.Properties.Key
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.engine.java.Java
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private const val URL_FORMAT_INPUT = "https://adventofcode.com/%d/day/%d/input"
+
+object Network {
+    suspend fun fetchInputFileIfNeeded(year: Int, day: Int): Boolean {
+        val inputFile = Files.inputFile(year, day)
+        if (Files.isNonEmpty(inputFile)) {
+            return true
+        } else {
+            println("Fetching ${inputFile.name}")
+        }
+        val session = Properties.getProperty(Key.Session)
+        if (session == null) {
+            println("Could not find session data")
+            return false
+        }
+        val client = HttpClient(Java) {
+            install(Logging) {
+                level = LogLevel.NONE
+            }
+        }
+        val response = client.get(URL_FORMAT_INPUT.format(year, day)) {
+            header("Cookie", "session=$session")
+        }
+
+        return withContext(Dispatchers.IO) {
+            when (response.status) {
+                HttpStatusCode.OK -> {
+                    inputFile.writeBytes(response.body<ByteArray>())
+                    true
+                }
+                HttpStatusCode.NotFound -> {
+                    println("404 - Challenge input is not available yet")
+                    // Creating a dummy file to be able to run the prepared day when empty
+                    inputFile.createNewFile()
+                    true
+                }
+                else -> {
+                    println("Unknown error: ${response.status}")
+                    false
+                }
+            }
+        }
+    }
+}

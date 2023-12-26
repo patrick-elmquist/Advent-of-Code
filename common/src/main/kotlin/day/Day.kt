@@ -15,7 +15,7 @@ fun solution(
     day: Int,
     block: Sheet.() -> Unit,
 ) = runBlocking {
-    if (makeSureInputFileIsAvailable(year = year, day = day)) {
+    if (Network.fetchInputFileIfNeeded(year = year, day = day)) {
         collectSolutions(year, day, block).verifyAndRun(Input(year = year, day = day))
     } else {
         println("Input file is not available")
