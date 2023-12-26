@@ -1,6 +1,6 @@
-package day
+package util
 
-import day.Properties.Key
+import util.Properties.Key
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.java.Java
@@ -12,11 +12,11 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val URL_FORMAT_INPUT = "https://adventofcode.com/%d/day/%d/input"
-
 object Network {
+    private const val URL_FORMAT_INPUT = "https://adventofcode.com/%d/day/%d/input"
+
     suspend fun fetchInputFileIfNeeded(year: Int, day: Int): Boolean {
-        val inputFile = Files.inputFile(year, day)
+        val inputFile = Files.inputFile(year = year, day = day)
         if (Files.isNonEmpty(inputFile)) {
             return true
         } else {

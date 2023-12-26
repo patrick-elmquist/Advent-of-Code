@@ -4,12 +4,10 @@ package day
 
 import kotlinx.coroutines.runBlocking
 import kotlin.time.measureTimedValue
+import util.Network
 
 typealias Solver = (Input) -> Any?
 
-// TODO Should probably redo this so it creates and actual Day
-//      instance and break out the test and run code into smaller
-//      classes that are easier to understand
 fun solution(
     year: Int,
     day: Int,
@@ -83,9 +81,13 @@ private inline fun Solver.evaluate(
         testPassed
     }
 
-    if (!testsPassed) return failure("One or more tests failed.")
+    if (!testsPassed) {
+        return failure("One or more tests failed.")
+    }
 
-    if (testOnly) return failure("Break added")
+    if (testOnly) {
+        return failure("Break added")
+    }
 
     return try {
         val result = runWithTimer(input)
