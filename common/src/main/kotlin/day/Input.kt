@@ -6,14 +6,13 @@ import util.Files
 import java.io.File
 
 data class Input(val lines: List<String>) {
-    constructor(file: File) :
-            this(file.readLines())
+    constructor(file: File) : this(file.readLines())
 
-    constructor(year: Year, day: Day, root: String? = null) :
-            this(Files.inputFile(year = year, day = day, root = root))
+    constructor(challenge: Challenge, root: String? = null) :
+            this(Files.inputFile(challenge, root))
 
-    constructor(year: Year, day: Day, test: Int, root: String? = null) :
-            this(Files.testFile(year = year, day = day, n = test, root = root))
+    constructor(challenge: Challenge, test: Int, root: String? = null) :
+            this(Files.testFile(challenge, test, root))
 
     companion object
 }

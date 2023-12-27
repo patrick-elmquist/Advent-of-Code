@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Nested
 import java.io.File
 
 @DisplayName("Day 1")
-class Day01Test {
+class DayOfMonth01Test {
     @Nested
     @DisplayName("Part 1")
     inner class Part1 {

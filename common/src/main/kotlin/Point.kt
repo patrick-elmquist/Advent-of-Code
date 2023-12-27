@@ -9,7 +9,9 @@ data class Point(val x: Int, val y: Int) {
     operator fun plus(point: Point) = Point(x + point.x, y + point.y)
     operator fun minus(point: Point) = Point(x - point.x, y - point.y)
 
-    companion object
+    companion object {
+        val origin = Point(0, 0)
+    }
 }
 
 data class PointL(val x: Long, val y: Long) {
@@ -18,7 +20,9 @@ data class PointL(val x: Long, val y: Long) {
     operator fun plus(point: PointL) = PointL(x + point.x, y + point.y)
     operator fun minus(point: PointL) = PointL(x - point.x, y - point.y)
 
-    companion object
+    companion object {
+        val origin = PointL(0L, 0L)
+    }
 }
 
 data class Point3D(val x: Int, val y: Int, val z: Int) {
@@ -27,7 +31,9 @@ data class Point3D(val x: Int, val y: Int, val z: Int) {
     operator fun plus(point: Point) = Point(x + point.x, y + point.y)
     operator fun minus(point: Point) = Point(x - point.x, y - point.y)
 
-    companion object
+    companion object {
+        val origin = Point3D(0, 0, 0)
+    }
 }
 
 data class PointL3D(val x: Long, val y: Long, val z: Long) {
@@ -36,7 +42,9 @@ data class PointL3D(val x: Long, val y: Long, val z: Long) {
     operator fun plus(point: PointL3D) = PointL3D(x + point.x, y + point.y, z + point.z)
     operator fun minus(point: PointL3D) = PointL3D(x - point.x, y - point.y, z - point.z)
 
-    companion object
+    companion object {
+        val origin = PointL3D(0L, 0L, 0L)
+    }
 }
 
 val Point3D.xy: Point

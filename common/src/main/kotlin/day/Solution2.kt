@@ -19,26 +19,27 @@ value class Year(val number: Int) {
 }
 
 @JvmInline
-value class Day(val number: Int) {
+value class DayOfMonth(val number: Int) {
     init {
         require(number in 1..25)
     }
 }
 
-fun solution(year: Year, day: Day, block: Sheet.() -> Unit) =
+data class Challenge(val year: Year, val day: DayOfMonth)
+
+fun solution(challenge: Challenge, block: Solution.() -> Unit) =
     runBlocking {
-        if (Network.fetchInputFileIfNeeded(year, day)) {
-            collectSolutions(year, day, block).verifyAndRun(Input(year, day))
+        if (Network.fetchInputFileIfNeeded(challenge)) {
+            Solution(challenge).apply(block).verifyAndRun()
         } else {
             println("Input file is not available")
         }
     }
 
-private inline fun collectSolutions(year: Year, day: Day, block: Sheet.() -> Unit) =
-    Sheet(year, day).apply(block)
+private inline fun Solution.verifyAndRun() {
+    val input = Input(challenge)
 
-private inline fun Sheet.verifyAndRun(input: Input) {
-    println("[${year.number}] Day ${day.number}")
+    println("[${challenge.year.number}] Day ${challenge.day.number}")
     println()
     val hasTests = parts.any { it.config.tests.isNotEmpty() }
     parts.forEachIndexed { i, (solution, config) ->

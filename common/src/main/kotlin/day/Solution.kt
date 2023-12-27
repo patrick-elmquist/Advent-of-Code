@@ -1,6 +1,6 @@
 package day
 
-class Sheet(val year: Year, val day: Day) {
+class Solution(val challenge: Challenge) {
     private lateinit var solver1: Solver
     private lateinit var config1: Config
 
@@ -19,7 +19,7 @@ class Sheet(val year: Year, val day: Day) {
     }
 
     fun verify(block: ConfigBuilder.() -> Unit) {
-        val builder = ConfigBuilder(year, day).apply(block)
+        val builder = ConfigBuilder(challenge).apply(block)
         require(::solver1.isInitialized)
         if (::config1.isInitialized) {
             require(::solver2.isInitialized && !::config2.isInitialized)
@@ -31,7 +31,7 @@ class Sheet(val year: Year, val day: Day) {
 }
 
 @Suppress("unused")
-class ConfigBuilder(private val year: Year, private val day: Day) {
+class ConfigBuilder(private val challenge: Challenge) {
     val run: TestBuilder get() = TestBuilder()
     val expect: ConfigBuilder get() = this
 
@@ -45,7 +45,7 @@ class ConfigBuilder(private val year: Year, private val day: Day) {
         apply { expectedResult = result }
 
     infix fun TestBuilder.test(test: Int): TestBuilder =
-        apply { input = Input(year = year, day = day, test = test) }
+        apply { input = Input(challenge, test = test) }
 
     infix fun TestBuilder.test(lines: List<String>): TestBuilder =
         apply { input = Input(lines) }

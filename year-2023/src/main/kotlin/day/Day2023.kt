@@ -2,5 +2,11 @@ package day
 
 fun day2023(
     n: Int,
-    block: Sheet.() -> Unit,
-) = solution(day = Day(n), year = Year(2023), block = block)
+    block: Solution.() -> Unit,
+) = solution(
+    challenge = Challenge(
+        day = DayOfMonth(number = n),
+        year = Year(number = 2023)
+    ),
+    block = block,
+)

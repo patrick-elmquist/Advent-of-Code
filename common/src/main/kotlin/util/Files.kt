@@ -1,7 +1,7 @@
 package util
 
-import day.Day
-import day.Year
+import day.Challenge
+import day.DayOfMonth
 import java.io.File
 
 object Files {
@@ -13,25 +13,25 @@ object Files {
 
     fun propertiesFile(): File = File(FILENAME_PROPERTIES)
 
-    fun inputFile(year: Year, day: Day, root: String? = null): File =
-        File("${root ?: DEFAULT_ROOT}${resolvePath(year, day)}/${resolveInputFile(day)}")
+    fun inputFile(challenge: Challenge, root: String? = null): File =
+        File("${root ?: DEFAULT_ROOT}${resolvePath(challenge)}/${resolveInputFile(challenge)}")
 
-    fun testFile(year: Year, day: Day, n: Int, root: String? = null): File =
-        File("${root ?: DEFAULT_ROOT}${resolvePath(year, day)}/${resolveTestFile(day, n)}")
+    fun testFile(challenge: Challenge, n: Int, root: String? = null): File =
+        File("${root ?: DEFAULT_ROOT}${resolvePath(challenge)}/${resolveTestFile(challenge, n)}")
 
     fun isNonEmpty(file: File): Boolean =
         file.exists() && file.isFile && file.length() > 0L
 
-    private fun resolvePath(year: Year, day: Day) =
-        PATH_RESOURCES.format(year.number, day.zeroPad())
+    private fun resolvePath(challenge: Challenge) =
+        PATH_RESOURCES.format(challenge.year.number, challenge.day.zeroPad())
 
-    private fun resolveInputFile(day: Day) =
-        FILENAME_FORMAT_INPUT.format(day.zeroPad())
+    private fun resolveInputFile(challenge: Challenge) =
+        FILENAME_FORMAT_INPUT.format(challenge.day.zeroPad())
 
-    private fun resolveTestFile(day: Day, n: Int) =
-        FILENAME_FORMAT_TEST.format(day.zeroPad(), n)
+    private fun resolveTestFile(challenge: Challenge, n: Int) =
+        FILENAME_FORMAT_TEST.format(challenge.day.zeroPad(), n)
 
-    private fun Day.zeroPad(length: Int = 2) =
+    private fun DayOfMonth.zeroPad(length: Int = 2) =
         number.toString().padStart(length = length, padChar = '0')
 }
 
