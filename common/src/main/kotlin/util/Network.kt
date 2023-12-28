@@ -12,21 +12,22 @@ import io.ktor.client.request.header
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 object Network {
     private const val URL_FORMAT_INPUT = "https://adventofcode.com/%d/day/%d/input"
 
-    suspend fun fetchInputFileIfNeeded(challenge: Challenge): Boolean {
+    suspend fun fetchInputFile(challenge: Challenge): Result<File> {
         val inputFile = Files.inputFile(challenge)
         if (Files.isNonEmpty(inputFile)) {
-            return true
+            return Result.success(inputFile)
         } else {
             println("Fetching ${inputFile.name}")
         }
         val session = Properties.getProperty(Key.Session)
         if (session == null) {
-            println("Could not find session data")
-            return false
+//            println("Could not find session data")
+            return Result.failure(IllegalStateException("Could not find session data"))
         }
         val client = HttpClient(Java) {
             install(Logging) {
@@ -43,17 +44,17 @@ object Network {
             when (response.status) {
                 HttpStatusCode.OK -> {
                     inputFile.writeBytes(response.body<ByteArray>())
-                    true
+                    Result.success(inputFile)
                 }
                 HttpStatusCode.NotFound -> {
                     println("404 - Challenge input is not available yet")
                     // Creating a dummy file to be able to run the prepared day when empty
                     inputFile.createNewFile()
-                    true
+                    Result.success(inputFile)
                 }
                 else -> {
                     println("Unknown error: ${response.status}")
-                    false
+                    Result.failure(IllegalStateException("Unknown error: ${response.status}"))
                 }
             }
         }

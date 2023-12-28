@@ -11,7 +11,8 @@ repositories {
 
 dependencies {
     implementation(project(":common"))
-    testImplementation("org.jetbrains.kotlin:kotlin-test")
+    implementation(libs.kotlinx.coroutines)
+    testImplementation(kotlin("test"))
 }
 
 tasks.test {

@@ -1,12 +1,10 @@
 package day
 
-fun day2023(
-    n: Int,
-    block: Solution.() -> Unit,
-) = solution(
-    challenge = Challenge(
-        day = DayOfMonth(number = n),
-        year = Year(number = 2023)
-    ),
-    block = block,
-)
+internal fun day(n: Int, impl: Implementation.() -> Unit) =
+    solve(
+        challenge = Challenge(
+            day = DayOfEvent(n),
+            year = Year(2023)
+        ),
+        impl = impl,
+    )

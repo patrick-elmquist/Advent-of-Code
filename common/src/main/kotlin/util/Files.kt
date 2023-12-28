@@ -1,7 +1,7 @@
 package util
 
 import day.Challenge
-import day.DayOfMonth
+import day.DayOfEvent
 import java.io.File
 
 object Files {
@@ -31,7 +31,7 @@ object Files {
     private fun resolveTestFile(challenge: Challenge, n: Int) =
         FILENAME_FORMAT_TEST.format(challenge.day.zeroPad(), n)
 
-    private fun DayOfMonth.zeroPad(length: Int = 2) =
+    private fun DayOfEvent.zeroPad(length: Int = 2) =
         number.toString().padStart(length = length, padChar = '0')
 }
 

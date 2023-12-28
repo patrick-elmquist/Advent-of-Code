@@ -1,6 +1,8 @@
 package day
 
-class Solution(val challenge: Challenge) {
+class Implementation(
+    private val challenge: Challenge,
+) {
     private lateinit var solver1: Solver
     private lateinit var config1: Config
 
@@ -10,11 +12,11 @@ class Solution(val challenge: Challenge) {
     val parts: List<Part>
         get() = listOf(Part(solver1, config1), Part(solver2, config2))
 
-    fun part1(block: (Input) -> Any?) {
+    fun solvePart1(block: (Input) -> Any?) {
         solver1 = block
     }
 
-    fun part2(block: (Input) -> Any?) {
+    fun solvePart2(block: (Input) -> Any?) {
         solver2 = block
     }
 
