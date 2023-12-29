@@ -7,7 +7,7 @@ import kotlin.time.measureTimedValue
 import kotlinx.coroutines.runBlocking
 import util.Network
 
-typealias Solver = (Input) -> Any?
+typealias Algorithm = (Input) -> Any?
 
 fun solve(
     challenge: Challenge,
@@ -27,12 +27,6 @@ fun solve(
     )
 }
 
-private sealed class VerificationResult {
-    data object Success : VerificationResult()
-    data object Failure : VerificationResult()
-//    data class Fatal(val throwable: Throwable) : VerificationResult()
-}
-
 private fun verifyAndRun(
     challenge: Challenge,
     input: Input,
@@ -41,71 +35,67 @@ private fun verifyAndRun(
     printEventHeader(challenge)
 
     impl.parts.forEachIndexed { i, part ->
-        val n = i + 1
-
-        if (impl.hasTests && n == 2) {
-            out()
-        }
-
-        val config = part.config
-        if (config.ignore) {
-            out("[IGNORED] Part $n")
-            out()
-            return@forEachIndexed
-        }
-
-        val results = config.tests.map { test ->
-            run(part.algorithm, test.input).fold(
-                onSuccess = { answer ->
-                    if (answer.output == test.expected) {
-                        out("[TEST PASS] (${answer.time}) Input: ${test.input.lines})")
-                        VerificationResult.Success
-                    } else {
-                        printFailure(test.input, test.expected, answer.output)
-                        VerificationResult.Failure
-                    }
-                },
-                onFailure = { throwable ->
-                    printFatal(throwable)
-                    exitProcess(1)
-                },
-            )
-        }
-
-        if (results.any { it is VerificationResult.Failure }) {
-            out("Answer #$n: One or more tests failed.")
-            return@forEachIndexed
-        }
-
-        if (config.breakAfterTest) {
-            out("Answer #$n: Break after test.")
-            return@forEachIndexed
-        }
-
-        run(part.algorithm, input).fold(
-            onSuccess = { answer ->
-                if (answer.output == part.config.expected) {
-                    out("Answer #$n: ${answer.output} (${answer.time})")
-                } else {
-                    out("Answer #$n: [FAIL] Expected: ${part.config.expected} but got ${answer.output}")
-                }
-            },
-            onFailure = { throwable ->
-                printFatal(throwable)
-                exitProcess(1)
-            },
+        verifyAndRunPart(
+            part = part,
+            input = input
         )
+        if (impl.hasTests && i == 0) newline()
     }
 }
-private fun run(algorithm: (Input) -> Any?, input: Input): Result<Answer> {
-    return try {
-        val answer = measureTimedValue { algorithm.invoke(input) }
-            .let { result -> Answer(result.value, result.duration) }
-        success(answer)
+
+private fun verifyAndRunPart(part: Part, input: Input) {
+    val n = part.n
+    val config = part.config
+    val algorithm = part.algorithm
+
+    if (config.ignore) {
+        return out("[IGNORE] Part $n\n")
+    }
+
+    val testResults = config.tests.map { test ->
+        algorithm.runTimedWithInput(test.input).fold(
+            onSuccess = { answer ->
+                if (answer.output == test.expected) {
+                    printTestPass(test, answer)
+                    TestResult.Pass
+                } else {
+                    printTestFail(test, answer)
+                    TestResult.Fail
+                }
+            },
+            onFailure = ::logExceptionAndSinkShip,
+        )
+    }
+
+    if (testResults.any { it == TestResult.Fail }) {
+        return printAnswer(n) { "One or more tests failed." }
+    }
+
+    if (config.breakAfterTest) {
+        return printAnswer(n) { "Break after test." }
+    }
+
+    algorithm.runTimedWithInput(input).fold(
+        onSuccess = { (output, time) ->
+            if (output == config.expected) {
+                printAnswer(n) { "$output ($time)" }
+            } else {
+                printAnswer(n) { "[FAIL] Expected: ${config.expected} but got $output" }
+            }
+        },
+        onFailure = ::logExceptionAndSinkShip,
+    )
+}
+
+private fun Algorithm.runTimedWithInput(input: Input): Result<Answer> =
+    try {
+        val (result, duration) = measureTimedValue { invoke(input) }
+        success(Answer(result, duration))
     } catch (e: Throwable) {
         failure(e)
     }
-}
+
+private enum class TestResult { Pass, Fail }
 
 private fun printEventHeader(challenge: Challenge) {
     val date = "${challenge.year} Day ${challenge.day}"
@@ -120,15 +110,26 @@ private fun printEventHeader(challenge: Challenge) {
     )
 }
 
-private fun printFatal(throwable: Throwable) {
+private fun logExceptionAndSinkShip(throwable: Throwable) {
     out("[FAIL] Fatal error: ${throwable.message}")
     throwable.printStackTrace()
+    exitProcess(1)
 }
 
-private fun printFailure(input: Input, expected: Any?, actual: Any?) {
-    out("[TEST FAIL] $input")
-    out("  Expected: $expected")
-    out("    Actual: $actual")
+private fun printAnswer(n: Int, message: () -> String) {
+    out("Answer #$n: ${message()}")
 }
 
-private fun out(message: String = "") = println(message)
+private fun printTestPass(test: Test, answer: Answer) {
+    out("[TEST PASS] (${answer.time}) Input: ${test.input.lines})")
+}
+
+private fun printTestFail(test: Test, answer: Answer) {
+    out("[TEST FAIL] ${test.input}")
+    out("  Expected: ${test.expected}")
+    out("    Actual: ${answer.output}")
+}
+
+private fun out(message: String) = println(message)
+
+private fun newline() = println()

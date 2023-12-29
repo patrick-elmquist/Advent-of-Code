@@ -1,33 +1,36 @@
 package day
 
+import day.Part.PartOne
+import day.Part.PartTwo
+
 class Implementation(
     private val challenge: Challenge,
 ) {
-    private lateinit var solver1: Solver
+    private lateinit var algorithm1: Algorithm
     private lateinit var config1: Config
 
-    private lateinit var solver2: Solver
+    private lateinit var algorithm2: Algorithm
     private lateinit var config2: Config
 
     val parts: List<Part>
-        get() = listOf(Part(solver1, config1), Part(solver2, config2))
+        get() = listOf(PartOne(algorithm1, config1), PartTwo(algorithm2, config2))
 
     val hasTests: Boolean
         get() = config1.tests.isNotEmpty() || config2.tests.isNotEmpty()
 
     fun solvePart1(block: (Input) -> Any?) {
-        solver1 = block
+        algorithm1 = block
     }
 
     fun solvePart2(block: (Input) -> Any?) {
-        solver2 = block
+        algorithm2 = block
     }
 
     fun verify(block: ConfigBuilder.() -> Unit) {
         val builder = ConfigBuilder(challenge).apply(block)
-        require(::solver1.isInitialized)
+        require(::algorithm1.isInitialized)
         if (::config1.isInitialized) {
-            require(::solver2.isInitialized && !::config2.isInitialized)
+            require(::algorithm2.isInitialized && !::config2.isInitialized)
             config2 = builder.build()
         } else {
             config1 = builder.build()

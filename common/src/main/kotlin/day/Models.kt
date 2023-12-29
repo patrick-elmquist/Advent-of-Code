@@ -2,10 +2,24 @@ package day
 
 import kotlin.time.Duration
 
-data class Part(
-    val algorithm: (Input) -> Any?,
-    val config: Config,
-)
+sealed interface Part {
+    val n: Int
+    val algorithm: (Input) -> Any?
+    val config: Config
+    data class PartOne(
+        override val algorithm: (Input) -> Any?,
+        override val config: Config
+    ) : Part {
+        override val n: Int = 1
+    }
+
+    data class PartTwo(
+        override val algorithm: (Input) -> Any?,
+        override val config: Config
+    ) : Part {
+        override val n: Int = 2
+    }
+}
 
 data class Config(
     val expected: Any?,
