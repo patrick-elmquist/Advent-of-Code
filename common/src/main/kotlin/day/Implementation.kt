@@ -12,6 +12,9 @@ class Implementation(
     val parts: List<Part>
         get() = listOf(Part(solver1, config1), Part(solver2, config2))
 
+    val hasTests: Boolean
+        get() = config1.tests.isNotEmpty() || config2.tests.isNotEmpty()
+
     fun solvePart1(block: (Input) -> Any?) {
         solver1 = block
     }
@@ -37,8 +40,8 @@ class ConfigBuilder(private val challenge: Challenge) {
     val run: TestBuilder get() = TestBuilder()
     val expect: ConfigBuilder get() = this
 
-    private var ignore: Boolean = false
-    private var breakAfterTest: Boolean = false
+    var ignore: Boolean = false
+    var breakAfterTest: Boolean = false
     private var expectedResult: Any? = null
 
     private val tests = mutableListOf<Test>()

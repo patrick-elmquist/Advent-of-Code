@@ -13,8 +13,9 @@ fun main() = day(n = 1) {
         }
     }
     verify {
+        breakAfterTest = true
         expect result 55_834
-        run test 1 expect 142
+        run test 1 expect 141
     }
 
     solvePart2 { input ->
@@ -29,7 +30,7 @@ fun main() = day(n = 1) {
         }
     }
     verify {
-        expect result 53_221
+        expect result 53_220
         run test 2 expect 281
     }
 }
