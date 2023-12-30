@@ -1,12 +1,14 @@
 package day01
 
+import day.implementation.Day
 import day.Input
 import day.day
 
 // answer #1: 55834
 // answer #2: 53221
 
-fun main() = day(n = 1) {
+fun main() = day(n = 1, Day01())
+fun main2() = day(n = 1) {
     solvePart1 { input ->
         input.lines.sumOf { line ->
             line.mapNotNull(Char::digitToIntOrNull).let { it.first() * 10 + it.last() }
@@ -34,15 +36,16 @@ fun main() = day(n = 1) {
     }
 }
 
-class Day01(private val input: Input) {
+class Day01 : Day {
+    override val n: Int = 1
 
-    fun solvePart1(): Int {
+    override fun solvePart1(input: Input): Any {
         return input.lines.sumOf { line ->
             line.mapNotNull(Char::digitToIntOrNull).let { it.first() * 10 + it.last() }
         }
     }
 
-    fun solvePart2(): Int {
+    override fun solvePart2(input: Input): Any {
         val numberMap = listOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
             .flatMapIndexed { i, number -> listOf((i + 1).toString() to i + 1, number to i + 1) }
             .toMap()

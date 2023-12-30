@@ -1,25 +1,18 @@
 package day
 
-import kotlin.time.Duration
-
 data class Part(
     val algorithm: (Input) -> Any?,
-    val config: Config,
+    val config: Config = Config(),
 )
 
 data class Config(
-    val expected: Any?,
-    val tests: List<Test>,
-    val ignore: Boolean,
-    val breakAfterTest: Boolean,
+    val expected: Any? = null,
+    val tests: List<Test> = emptyList(),
+    val ignore: Boolean = false,
+    val breakAfterTest: Boolean = false,
 )
 
 data class Test(
     val input: Input,
     val expected: Any?
-)
-
-data class Answer(
-    val output: Any?,
-    val time: Duration
 )

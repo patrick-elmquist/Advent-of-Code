@@ -1,8 +1,12 @@
 package day
 
+import day.implementation.Day
+import day.implementation.Implementation
+import day.implementation.ImplementationBlock
 import kotlin.Result.Companion.failure
 import kotlin.Result.Companion.success
 import kotlin.system.exitProcess
+import kotlin.time.Duration
 import kotlin.time.measureTimedValue
 import kotlinx.coroutines.runBlocking
 import util.Network
@@ -11,14 +15,30 @@ typealias Algorithm = (Input) -> Any?
 
 fun solve(
     challenge: Challenge,
-    impl: Implementation.() -> Unit
+    day: Day,
+) = solve(
+    challenge = challenge,
+    impl = day,
+)
+
+fun solve(
+    challenge: Challenge,
+    impl: ImplementationBlock.() -> Unit
+) = solve(
+    challenge = challenge,
+    impl = ImplementationBlock(challenge, impl)
+)
+
+private fun solve(
+    challenge: Challenge,
+    impl: Implementation,
 ) = runBlocking {
     Network.fetchInputFile(challenge).fold(
         onSuccess = { file ->
             verifyAndRun(
                 challenge = challenge,
                 input = Input(file),
-                impl = Implementation(challenge).apply(impl),
+                impl = impl,
             )
         },
         onFailure = {
@@ -77,7 +97,7 @@ private fun verifyAndRunPart(n: Int, part: Part, input: Input) {
         else ->
             algorithm.runTimedWithInput(input).fold(
                 onSuccess = { (output, time) ->
-                    val message = when(val expected = config.expected) {
+                    val message = when (val expected = config.expected) {
                         null -> "$output ($time)"
                         output -> "[PASS] $output ($time)"
                         else -> "[FAIL] Expected: $expected but got $output"
@@ -129,3 +149,8 @@ private fun printTestFail(test: Test, answer: Answer) {
 }
 
 private fun out(message: String = "") = println(message)
+
+private data class Answer(
+    val output: Any?,
+    val time: Duration
+)

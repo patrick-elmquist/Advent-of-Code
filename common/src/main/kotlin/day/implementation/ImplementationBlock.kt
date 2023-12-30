@@ -1,17 +1,31 @@
-package day
+package day.implementation
 
-class Implementation(private val challenge: Challenge) {
+import day.Algorithm
+import day.Challenge
+import day.Config
+import day.Input
+import day.Part
+import day.Test
+
+class ImplementationBlock(
+    private val challenge: Challenge,
+    block: ImplementationBlock.() -> Unit,
+ ) : Implementation {
     private lateinit var algorithm1: Algorithm
     private lateinit var config1: Config
 
     private lateinit var algorithm2: Algorithm
     private lateinit var config2: Config
 
-    val parts: List<Part>
+    override val parts: List<Part>
         get() = listOf(Part(algorithm1, config1), Part(algorithm2, config2))
 
-    val hasTests: Boolean
+    override val hasTests: Boolean
         get() = config1.tests.isNotEmpty() || config2.tests.isNotEmpty()
+
+    init {
+        block(this)
+    }
 
     fun solvePart1(block: (Input) -> Any?) {
         algorithm1 = block
