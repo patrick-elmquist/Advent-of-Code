@@ -36,18 +36,16 @@ private fun verifyAndRun(
 
     impl.parts.forEachIndexed { i, part ->
         verifyAndRunPart(
+            n = i + 1,
             part = part,
             input = input
         )
-        if (impl.hasTests && i == 0) newline()
+        if (impl.hasTests && i == 0) out()
     }
 }
 
-private fun verifyAndRunPart(part: Part, input: Input) {
-    val n = part.n
-    val config = part.config
-    val algorithm = part.algorithm
-
+private fun verifyAndRunPart(n: Int, part: Part, input: Input) {
+    val (algorithm, config) = part
     if (config.ignore) {
         return out("[IGNORE] Part $n\n")
     }
@@ -63,28 +61,32 @@ private fun verifyAndRunPart(part: Part, input: Input) {
                     TestResult.Fail
                 }
             },
-            onFailure = ::logExceptionAndSinkShip,
+            onFailure = ::printExceptionAndSinkShip,
         )
     }
 
-    if (testResults.any { it == TestResult.Fail }) {
-        return printAnswer(n) { "One or more tests failed." }
-    }
+    fun printAnswer(message: String) = out("Answer #$n: $message")
 
-    if (config.breakAfterTest) {
-        return printAnswer(n) { "Break after test." }
-    }
+    when {
+        testResults.any { it == TestResult.Fail } ->
+            printAnswer("One or more tests failed.")
 
-    algorithm.runTimedWithInput(input).fold(
-        onSuccess = { (output, time) ->
-            if (output == config.expected) {
-                printAnswer(n) { "$output ($time)" }
-            } else {
-                printAnswer(n) { "[FAIL] Expected: ${config.expected} but got $output" }
-            }
-        },
-        onFailure = ::logExceptionAndSinkShip,
-    )
+        config.breakAfterTest ->
+            printAnswer("Break after test.")
+
+        else ->
+            algorithm.runTimedWithInput(input).fold(
+                onSuccess = { (output, time) ->
+                    val message = when(val expected = config.expected) {
+                        null -> "$output ($time)"
+                        output -> "[PASS] $output ($time)"
+                        else -> "[FAIL] Expected: $expected but got $output"
+                    }
+                    printAnswer(message)
+                },
+                onFailure = ::printExceptionAndSinkShip,
+            )
+    }
 }
 
 private fun Algorithm.runTimedWithInput(input: Input): Result<Answer> =
@@ -110,26 +112,20 @@ private fun printEventHeader(challenge: Challenge) {
     )
 }
 
-private fun logExceptionAndSinkShip(throwable: Throwable) {
+private fun printExceptionAndSinkShip(throwable: Throwable) {
     out("[FAIL] Fatal error: ${throwable.message}")
     throwable.printStackTrace()
     exitProcess(1)
 }
 
-private fun printAnswer(n: Int, message: () -> String) {
-    out("Answer #$n: ${message()}")
-}
-
 private fun printTestPass(test: Test, answer: Answer) {
-    out("[TEST PASS] (${answer.time}) Input: ${test.input.lines})")
+    out("[PASS] (${answer.time}) Input: ${test.input.lines})")
 }
 
 private fun printTestFail(test: Test, answer: Answer) {
-    out("[TEST FAIL] ${test.input}")
+    out("[FAIL] Input:${test.input.lines}")
     out("  Expected: ${test.expected}")
     out("    Actual: ${answer.output}")
 }
 
-private fun out(message: String) = println(message)
-
-private fun newline() = println()
+private fun out(message: String = "") = println(message)

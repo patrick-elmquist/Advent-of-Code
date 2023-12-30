@@ -1,11 +1,6 @@
 package day
 
-import day.Part.PartOne
-import day.Part.PartTwo
-
-class Implementation(
-    private val challenge: Challenge,
-) {
+class Implementation(private val challenge: Challenge) {
     private lateinit var algorithm1: Algorithm
     private lateinit var config1: Config
 
@@ -13,7 +8,7 @@ class Implementation(
     private lateinit var config2: Config
 
     val parts: List<Part>
-        get() = listOf(PartOne(algorithm1, config1), PartTwo(algorithm2, config2))
+        get() = listOf(Part(algorithm1, config1), Part(algorithm2, config2))
 
     val hasTests: Boolean
         get() = config1.tests.isNotEmpty() || config2.tests.isNotEmpty()
