@@ -1,7 +1,7 @@
 package day01
 
-import day.Input
 import day
+import day.Input
 
 // answer #1:
 // answer #2:
