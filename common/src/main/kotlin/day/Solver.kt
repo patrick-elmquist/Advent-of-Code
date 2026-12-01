@@ -54,22 +54,28 @@ private fun verifyAndRun(
 ) {
     printEventHeader(challenge)
 
+    val emojis = StringBuilder()
     impl.parts.forEachIndexed { i, part ->
-        verifyAndRunPart(
-            n = i + 1,
-            part = part,
-            input = input
+        emojis.append(
+            verifyAndRunPart(
+                n = i + 1,
+                part = part,
+                input = input
+            )
         )
-        if (impl.hasTests && i == 0) out()
+        if (impl.hasTests) out()
     }
+    out(emojis.toString())
 }
 
-private fun verifyAndRunPart(n: Int, part: Part, input: Input) {
+private fun verifyAndRunPart(n: Int, part: Part, input: Input): String {
     val (algorithm, config) = part
     if (config.ignore) {
-        return out("[IGNORE] Part $n\n")
+        out("[IGNORING] Part $n")
+        return Emoji.DID_NOT_RUN
     }
 
+    if (config.tests.isNotEmpty()) out("Verifying Part #$n")
     val testResults = config.tests.map { test ->
         algorithm.runTimedWithInput(test.input).fold(
             onSuccess = { answer ->
@@ -85,27 +91,42 @@ private fun verifyAndRunPart(n: Int, part: Part, input: Input) {
         )
     }
 
-    fun printAnswer(message: String) = out("Answer #$n: $message")
+    fun printAnswer(message: String) = out("answer #$n: $message")
 
-    when {
-        testResults.any { it == TestResult.Fail } ->
+    return when {
+        testResults.any { it == TestResult.Fail } -> {
             printAnswer("One or more tests failed.")
+            Emoji.FAIL
+        }
 
-        config.breakAfterTest ->
-            printAnswer("Break after test.")
+        config.breakAfterTest -> {
+            printAnswer("Break added")
+            Emoji.DID_NOT_RUN
+        }
 
-        else ->
-            algorithm.runTimedWithInput(input).fold(
-                onSuccess = { (output, time) ->
-                    val message = when (val expected = config.expected) {
-                        null -> "$output ($time)"
-                        output -> "[PASS] $output ($time)"
-                        else -> "[FAIL] Expected: $expected but got $output"
+        else -> algorithm.runTimedWithInput(input).fold(
+            onSuccess = { (output, time) ->
+                when (val expected = config.expected) {
+                    null -> {
+                        printAnswer("$output (${time.toMillisString()})")
+                        Emoji.UNKNOWN
                     }
-                    printAnswer(message)
-                },
-                onFailure = ::printExceptionAndSinkShip,
-            )
+
+                    output -> {
+                        printAnswer("$output (${time.toMillisString()})")
+                        Emoji.STAR
+                    }
+
+                    else -> {
+                        printAnswer(
+                            "${Emoji.FAIL} FAIL Expected:$expected actual:$output"
+                        )
+                        Emoji.FAIL
+                    }
+                }
+            },
+            onFailure = ::printExceptionAndSinkShip,
+        )
     }
 }
 
@@ -132,20 +153,30 @@ private fun printEventHeader(challenge: Challenge) {
     )
 }
 
-private fun printExceptionAndSinkShip(throwable: Throwable) {
+private fun printExceptionAndSinkShip(throwable: Throwable): Nothing {
     out("[FAIL] Fatal error: ${throwable.message}")
     throwable.printStackTrace()
     exitProcess(1)
 }
 
 private fun printTestPass(test: Test, answer: Answer) {
-    out("[PASS] (${answer.time}) Input: ${test.input.lines})")
+    out("[PASS ${answer.time.toMillisString()}] Input: ${test.input.lines}")
 }
 
 private fun printTestFail(test: Test, answer: Answer) {
-    out("[${Emoji.FAIL} FAIL] Input:${test.input.lines}")
-    out("  Expected: ${test.expected}")
-    out("    Actual: ${answer.output}")
+    out("[${Emoji.FAIL} FAIL] Input: ${test.input.lines}")
+    out("Expected: ${test.expected}")
+    out("Actual: ${answer.output}")
+}
+
+private fun Duration.toMillisString() =
+    "${inWholeMilliseconds}ms ${inWholeMicroseconds - inWholeMilliseconds * 1000}µs"
+
+private object Emoji {
+    const val STAR = "⭐️"
+    const val UNKNOWN = "❔"
+    const val DID_NOT_RUN = "🚫"
+    const val FAIL = "❌"
 }
 
 private fun out(message: String = "") = println(message)
@@ -154,10 +185,3 @@ private data class Answer(
     val output: Any?,
     val time: Duration
 )
-
-private object Emoji {
-    const val STAR = "⭐️"
-    const val UNKNOWN = "❔"
-    const val DID_NOT_RUN = "🚫"
-    const val FAIL = "❌"
-}

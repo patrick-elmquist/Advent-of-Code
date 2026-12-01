@@ -1,7 +1,9 @@
 /**
  * Expose the 6th component for a list
  */
-operator fun <T> List<T>.component6(): T { return this[5] }
+operator fun <T> List<T>.component6(): T {
+    return this[5]
+}
 
 /**
  * Create a ArrayDeque of the given elements or an empty if none provided
@@ -12,18 +14,58 @@ fun <T> arrayDequeOf(vararg values: T): ArrayDeque<T> =
 /**
  * Create a Point,Char grid from the given Strings
  */
-val Iterable<String>.grid: Map<Point, Char>
-    get() = flatMapIndexed { y, row -> row.mapIndexed { x, c -> Point(x, y) to c } }.toMap()
+val Iterable<String>.grid: Map<Vec2i, Char>
+    get() = grid()
 
-fun <T> List<String>.mapWithRegex(regex: Regex, transform: (MatchResult.Destructured) -> T): List<T> =
-    map { line -> transform(regex.find(line)!!.destructured) }
+/**
+ * Create a Point,Char grid from the given Strings
+ */
+fun Iterable<String>.grid(): Map<Vec2i, Char> =
+    buildMap {
+        forEachIndexed { y, row ->
+            row.forEachIndexed { x, c ->
+                put(Vec2i(x, y), c)
+            }
+        }
+    }
 
-fun List<String>.sliceByBlank() =
+/**
+ * Create a Point,Char grid from the given Strings
+ */
+fun Iterable<String>.sparseGrid(ignore: Set<Char>): Map<Vec2i, Char> =
+    buildMap {
+        forEachIndexed { y, row ->
+            row.forEachIndexed { x, c ->
+                if (c !in ignore) put(Vec2i(x, y), c)
+            }
+        }
+    }
+
+fun Map<Vec2i, Char>.ignoreWhitespace() = filterValues { it != ' ' }
+
+fun Map<Vec2i, Char>.flipKeyValue() = map { it.value to it.key }.toMap()
+
+fun gridOf(vararg strings: String, trimWhiteSpace: Boolean = false): Map<Vec2i, Char> {
+    val grid = strings.toList().grid
+    return if (trimWhiteSpace) {
+        grid.filterValues { it != ' ' }
+    } else {
+        grid
+    }
+}
+
+fun <T> List<String>.mapWithRegex(
+    regex: Regex,
+    transform: (MatchResult.Destructured) -> T,
+): List<T> =
+    this@mapWithRegex.map { line -> transform(regex.find(line)!!.destructured) }
+
+fun List<String>.sliceByBlankLine() =
     sliceBy(excludeMatch = true) { _, line -> line.isEmpty() }
 
 fun List<String>.sliceBy(
     excludeMatch: Boolean = false,
-    breakCondition: (Int, String) -> Boolean
+    breakCondition: (Int, String) -> Boolean,
 ) = indices.asSequence()
     .filter { i -> breakCondition(i, get(i)) }
     .drop(if (excludeMatch) 0 else 1)
@@ -39,23 +81,49 @@ fun List<String>.sliceBy(
     .first
     .toList()
 
-fun <T> Map<Point, T>.minMax(block: (Map.Entry<Point, T>) -> Int): IntRange {
+fun <T> Map<Vec2i, T>.minMax(block: (Map.Entry<Vec2i, T>) -> Int): IntRange {
     val max = maxOf { block(it) }
     val min = minOf { block(it) }
     return min..max
 }
 
-fun <T> Map<Point, T>.print(
-    width: IntRange? = null,
-    height: IntRange? = null,
-    block: (Point, T?) -> Any? = { _, c -> c }) {
-    val xRange = width ?: minMax { it.key.x }
-    val yRange = height?: minMax { it.key.y }
-    for (y in yRange) {
-        for (x in xRange) {
-            val point = Point(x, y)
-            print(block(point, get(point)))
-        }
-        println()
-    }
+fun Collection<Vec2i>.minMax(block: (Vec2i) -> Int): IntRange {
+    val max = maxOf { block(it) }
+    val min = minOf { block(it) }
+    return min..max
 }
+
+fun <K, V> unsafeMapOf(vararg pairs: Pair<K, V>): UnsafeMap<K, V> =
+    UnsafeMap<K, V>(pairs.toMap().toMutableMap()).apply { putAll(pairs) }
+
+fun <K, V> Map<K, V>.asUnsafe() = unsafeMapOfAll(this)
+
+fun <K, V> unsafeMapOfAll(map: Map<K, V>): UnsafeMap<K, V> =
+    UnsafeMap<K, V>(map.toMutableMap()).apply { putAll(map) }
+
+fun <K, V> unsafeMapOfAll(list: List<Pair<K, V>>): UnsafeMap<K, V> =
+    UnsafeMap<K, V>(list.toMap().toMutableMap()).apply { putAll(map) }
+
+
+fun <K, V> defaultingMapOf(vararg pairs: Pair<K, V>, default: (K) -> V): UnsafeMap<K, V> =
+    UnsafeMap<K, V>(pairs.toMap().toMutableMap(), default = default).apply { putAll(pairs) }
+
+data class UnsafeMap<K, V>(
+    val map: MutableMap<K, V>,
+    val default: ((K) -> V)? = null,
+) : MutableMap<K, V> by map {
+    override fun get(key: K): V =
+        if (default == null) {
+            map.getValue(key)
+        } else {
+            val defaultFn = default
+            map.getOrElse(key) { defaultFn(key) }
+        }
+}
+
+fun <T> List<T>.permutations(): List<List<T>> {
+    return if (this.size == 1) listOf(this)
+    else this.flatMap { i -> (this - i).permutations().map { listOf(i) + it } }
+}
+
+fun String.permutations() = this.toList().permutations().map { it.joinToString("") }

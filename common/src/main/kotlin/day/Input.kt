@@ -1,7 +1,8 @@
 package day
 
-import Point
+import Vec2i
 import grid
+import sparseGrid
 import util.Files
 import java.io.File
 
@@ -17,8 +18,11 @@ data class Input(val lines: List<String>) {
     companion object
 }
 
-val Input.grid: Map<Point, Char>
+val Input.grid: Map<Vec2i, Char>
     get() = lines.grid
 
 val Input.bounds: Pair<Int, Int>
     get() = lines.first().length to lines.size
+
+fun Input.sparseGrid(ignore: Set<Char> = setOf(' ', '.')): Map<Vec2i, Char> =
+    lines.sparseGrid(ignore)

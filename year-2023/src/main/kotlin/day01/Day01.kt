@@ -12,7 +12,7 @@ fun main() = day(n = 1) {
         }
     }
     verify {
-        expect result 55_834
+        expect result 55834
         run test 1 expect 142
     }
 
@@ -22,13 +22,13 @@ fun main() = day(n = 1) {
             .toMap()
 
         input.lines.sumOf { line ->
-            val first = numberMap.minBy { (it, _) -> line.indexOfOrNull(it) ?: Int.MAX_VALUE }
-            val last = numberMap.maxBy { (it, _) -> line.lastIndexOfOrNull(it) ?: Int.MIN_VALUE }
+            val first = numberMap.minBy { [key, _] -> line.indexOfOrNull(key) ?: Int.MAX_VALUE }
+            val last = numberMap.maxBy { [key, _] -> line.lastIndexOfOrNull(key) ?: Int.MIN_VALUE }
             first.value * 10 + last.value
         }
     }
     verify {
-        expect result 53_221
+        expect result 53221
         run test 2 expect 281
     }
 }
