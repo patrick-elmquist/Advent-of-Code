@@ -11,12 +11,15 @@ enum class Direction(val point: Vec2i) {
     companion object
 }
 
-fun Direction.Companion.of(char: Char): Direction = when (char) {
+fun Direction.Companion.of(char: Char): Direction =
+    ofOrNull(char) ?: error("Can't create direction $char")
+
+fun Direction.Companion.ofOrNull(char: Char): Direction? = when (char) {
     '^', 'u', 'U', 'n', 'N' -> Direction.Up
     'v', 'd', 'D', 's', 'S' -> Direction.Down
     '<', 'l', 'L', 'w', 'W' -> Direction.Left
     '>', 'r', 'R', 'e', 'E' -> Direction.Right
-    else -> error("Can't create direction from '$char'")
+    else -> null
 }
 
 val Direction.isHorizontal

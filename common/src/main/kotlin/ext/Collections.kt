@@ -1,6 +1,7 @@
 package ext
 
 import geometry.Vec2i
+import java.util.PriorityQueue
 
 /**
  * Expose the 6th component for a list
@@ -14,6 +15,18 @@ operator fun <T> List<T>.component6(): T {
  */
 fun <T> arrayDequeOf(vararg values: T): ArrayDeque<T> =
     ArrayDeque<T>().apply { addAll(values) }
+
+fun <T> priorityQueueOf(values: Collection<T>, comparator: Comparator<T>): PriorityQueue<T> {
+    val queue = PriorityQueue<T>(comparator)
+    queue.addAll(values)
+    return queue
+}
+
+fun <T> priorityQueueOf(comparator: Comparator<T>, vararg values: T): PriorityQueue<T> {
+    val queue = PriorityQueue<T>(comparator)
+    queue.addAll(values)
+    return queue
+}
 
 /**
  * Create a Point,Char ext.grid from the given Strings
