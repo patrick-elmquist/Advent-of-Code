@@ -5,7 +5,12 @@ build/
 *.iws
 out/
 .idea_modules/
-.idea/copilot.data.migration.*
+.idea/*
+!.idea/.gitignore
+!.idea/codeStyles/
+!.idea/fileTemplates/
+!.idea/file.template.settings.xml
+!.idea/Advent of Code Day.kt*
 .gradle
 /local.properties
 .DS_Store
