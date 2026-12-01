@@ -1,10 +1,9 @@
 package day06
 
-import Vec2i
-import arrayDequeOf
+import geometry.Vec2i
+import ext.arrayDequeOf
 import day
-import minMax
-import neighbors
+import ext.minMax
 
 // answer #1: 5941
 // answer #2: 40244

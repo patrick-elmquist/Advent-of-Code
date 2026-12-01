@@ -1,3 +1,5 @@
+package util
+
 import com.microsoft.z3.ArithSort
 import com.microsoft.z3.BoolSort
 import com.microsoft.z3.Context
@@ -90,7 +92,7 @@ class Z3Context(private val ctx: Context) {
         solver.add(*equations.map { it.expr }.toTypedArray())
 
         require(solver.check() == Status.SATISFIABLE) {
-            "Equation set not satisfiable"
+            "Equation set util.not satisfiable"
         }
 
         this.model = solver.model

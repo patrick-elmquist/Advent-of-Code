@@ -1,3 +1,5 @@
+package geometry
+
 enum class Direction(val point: Vec2i) {
     Left(Vec2i(-1, 0)),
     Up(Vec2i(0, -1)),

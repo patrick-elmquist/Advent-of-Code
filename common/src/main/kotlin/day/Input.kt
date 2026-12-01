@@ -1,9 +1,9 @@
 package day
 
-import Vec2i
-import grid
-import sparseGrid
-import util.Files
+import geometry.Vec2i
+import day.util.Files
+import ext.grid
+import ext.sparseGrid
 import java.io.File
 
 data class Input(

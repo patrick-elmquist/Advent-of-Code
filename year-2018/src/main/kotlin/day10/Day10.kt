@@ -2,7 +2,7 @@ package day10
 
 import day.Input
 import day
-import Vec2i
+import geometry.Vec2i
 
 // answer #1: NEXPLRXK
 //     #....#..######..#....#..#####...#.......#####...#....#..#....#

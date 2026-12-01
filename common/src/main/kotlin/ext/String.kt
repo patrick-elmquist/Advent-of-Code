@@ -1,7 +1,7 @@
 package common.util
 
 /**
- * Used for getting all rotations and flips of a grid like:
+ * Used for getting all rotations and flips geometry.of a ext.grid like:
  * .#.
  * ..#
  * ###

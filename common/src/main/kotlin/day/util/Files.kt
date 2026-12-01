@@ -1,4 +1,4 @@
-package util
+package day.util
 
 import day.Challenge
 import day.DayOfEvent

@@ -1,10 +1,16 @@
 @file:Suppress("NOTHING_TO_INLINE", "unused")
 
+package util
+
+import ext.minMax
+import geometry.Vec2i
+
+
 var loggingEnabled = true
 
 /**
- * Abuse the not operator fun for quick logging
- * If you are reading this, for the love of god, don't use this in production code
+ * Abuse the util.not operator fun for quick logging
+ * If you are reading this, for the love geometry.of god, don't use this in production code
  * Example : !"Log this"
  */
 inline operator fun String.not() {

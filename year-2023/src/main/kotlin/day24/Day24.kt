@@ -1,12 +1,12 @@
 package day24
 
 import day
-import Vec3l
-import eq
-import minus
-import plus
-import times
-import z3
+import geometry.Vec3l
+import util.eq
+import util.minus
+import util.plus
+import util.times
+import util.z3
 
 // answer #1: 14799
 // answer #2: 1007148211789625

@@ -2,7 +2,7 @@ package day05
 
 import day.Input
 import day
-import sliceByBlankLine
+import ext.sliceByBlankLine
 
 // answer #1: 340994526
 // answer #2: 52210644

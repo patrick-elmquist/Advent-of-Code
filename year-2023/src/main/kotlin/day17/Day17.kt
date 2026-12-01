@@ -1,14 +1,11 @@
 package day17
 
-import Direction
-import Vec2i
-import belowNeighbour
+import geometry.Direction
+import geometry.Vec2i
 import day
 import day.grid
-import nextCCW
-import nextCW
-import nextInDirection
-import rightNeighbour
+import geometry.nextCCW
+import geometry.nextCW
 import java.util.PriorityQueue
 
 // answer #1: 755
@@ -116,18 +113,18 @@ private fun initPriorityQueue(map: Map<Vec2i, Int>): PriorityQueue<Node> {
     return PriorityQueue(compareBy(Node::heatLoss)).apply {
         add(
             Node(
-                point = start.rightNeighbour,
+                point = start.right,
                 direction = Direction.Right,
                 steps = 1,
-                heatLoss = map.getValue(start.rightNeighbour),
+                heatLoss = map.getValue(start.right),
             ),
         )
         add(
             Node(
-                point = start.belowNeighbour,
+                point = start.down,
                 direction = Direction.Down,
                 steps = 1,
-                heatLoss = map.getValue(start.belowNeighbour),
+                heatLoss = map.getValue(start.down),
             ),
         )
     }

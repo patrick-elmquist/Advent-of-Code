@@ -2,9 +2,8 @@ package day18
 
 import day.Input
 import day
-import Direction
-import Vec2i
-import nextInDirection
+import geometry.Direction
+import geometry.Vec2i
 
 // answer #1: 58550
 // answer #2: 47452118468566

@@ -2,8 +2,8 @@ package day20
 
 import day.Input
 import day
-import arrayDequeOf
-import leastCommonMultiple
+import ext.arrayDequeOf
+import ext.leastCommonMultiple
 
 // answer #1: 731517480
 // answer #2: 244178746156661

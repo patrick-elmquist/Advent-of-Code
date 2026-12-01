@@ -2,7 +2,7 @@ package day10
 
 import day.Input
 import day
-import Vec2i
+import geometry.Vec2i
 import day.grid
 import java.util.PriorityQueue
 import kotlin.math.abs

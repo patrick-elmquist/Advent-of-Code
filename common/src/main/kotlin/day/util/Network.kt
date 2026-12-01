@@ -1,7 +1,7 @@
-package util
+package day.util
 
 import day.Challenge
-import util.Properties.Key
+import day.util.Properties.Key
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.java.Java
@@ -26,7 +26,7 @@ object Network {
             println("Fetching ${inputFile.name}")
         }
         val session = Properties.getProperty(Key.Session)
-            ?: return Result.failure(IllegalStateException("Could not find session data"))
+            ?: return Result.failure(IllegalStateException("Could util.not find session data"))
 
         val client = HttpClient(Java) {
             install(Logging) {
@@ -46,7 +46,7 @@ object Network {
                     Result.success(inputFile)
                 }
                 HttpStatusCode.NotFound -> {
-                    println("⚠️ 404 - Challenge input is not available yet")
+                    println("⚠️ 404 - Challenge input is util.not available yet")
                     println()
                     // Creating a dummy file to be able to run the prepared day when empty
                     inputFile.createNewFile()

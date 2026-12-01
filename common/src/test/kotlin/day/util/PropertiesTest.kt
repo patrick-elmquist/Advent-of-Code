@@ -1,4 +1,4 @@
-package util
+package day.util
 
 import java.io.File
 import kotlin.test.Test

@@ -2,7 +2,7 @@ package day08
 
 import day.Input
 import day
-import leastCommonMultiple
+import ext.leastCommonMultiple
 
 // answer #1: 20777
 // answer #2: 13289612809129

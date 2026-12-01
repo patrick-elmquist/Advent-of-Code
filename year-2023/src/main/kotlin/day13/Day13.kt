@@ -1,8 +1,8 @@
 package day13
 
 import day
-import Vec2i
-import sliceByBlankLine
+import ext.sliceByBlankLine
+import geometry.Vec2i
 import kotlin.math.min
 
 // answer #1: 35538

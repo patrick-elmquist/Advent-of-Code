@@ -1,14 +1,11 @@
 package day16
 
-import Direction
-import Vec2i
-import aboveNeighbour
+import geometry.Direction
+import geometry.Vec2i
 import day
 import day.grid
-import isHorizontal
-import isVertical
-import leftNeighbour
-import nextInDirection
+import geometry.isHorizontal
+import geometry.isVertical
 
 // answer #1: 7067
 // answer #2: 7324
@@ -102,15 +99,15 @@ private fun Map<Vec2i, Char>.traceBeam(
             }
 
             tile == '-' && direction.isVertical -> {
-                if (point.leftNeighbour in this) {
-                    splitBeams += point.leftNeighbour to Direction.Left
+                if (point.left in this) {
+                    splitBeams += point.left to Direction.Left
                 }
                 Direction.Right
             }
 
             tile == '|' && direction.isHorizontal -> {
-                if (point.aboveNeighbour in this) {
-                    splitBeams += point.aboveNeighbour to Direction.Up
+                if (point.up in this) {
+                    splitBeams += point.up to Direction.Up
                 }
                 Direction.Down
             }

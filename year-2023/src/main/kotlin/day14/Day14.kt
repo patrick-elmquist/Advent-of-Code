@@ -1,7 +1,7 @@
 package day14
 
 import day
-import Vec2i
+import geometry.Vec2i
 import day.grid
 
 // answer #1: 108813

@@ -1,3 +1,5 @@
+package ext
+
 import kotlin.math.pow
 
 fun Int.isBitSet(index: Int): Boolean = (this shr index) and 1 != 0

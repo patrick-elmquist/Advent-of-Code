@@ -1,14 +1,9 @@
 package day23
 
-import Vec2i
-import aboveNeighbour
-import belowNeighbour
+import geometry.Vec2i
 import day
 import day.bounds
 import day.grid
-import leftNeighbour
-import neighbors
-import rightNeighbour
 import kotlin.collections.map
 
 // answer #1: 2334
@@ -26,10 +21,10 @@ fun main() {
                 end = end,
                 getNeighbours = { node ->
                     when (grid[node]) {
-                        '>' -> listOf(node.rightNeighbour to 1)
-                        '<' -> listOf(node.leftNeighbour to 1)
-                        '^' -> listOf(node.aboveNeighbour to 1)
-                        'v' -> listOf(node.belowNeighbour to 1)
+                        '>' -> listOf(node.right to 1)
+                        '<' -> listOf(node.left to 1)
+                        '^' -> listOf(node.up to 1)
+                        'v' -> listOf(node.down to 1)
                         else -> grid.getNeighbours(node).map { it to 1 }.toList()
                     }
                 }

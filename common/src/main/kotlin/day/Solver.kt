@@ -9,7 +9,7 @@ import kotlin.system.exitProcess
 import kotlin.time.Duration
 import kotlin.time.measureTimedValue
 import kotlinx.coroutines.runBlocking
-import util.Network
+import day.util.Network
 
 typealias Algorithm = (Input) -> Any?
 

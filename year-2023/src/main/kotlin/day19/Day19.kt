@@ -1,8 +1,8 @@
 package day19
 
 import day
-import arrayDequeOf
-import sliceByBlankLine
+import ext.arrayDequeOf
+import ext.sliceByBlankLine
 
 // answer #1: 391132
 // answer #2: 128163929109524

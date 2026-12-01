@@ -1,6 +1,6 @@
 package day03
 
-import Vec2i
+import geometry.Vec2i
 import day
 import day.Input
 

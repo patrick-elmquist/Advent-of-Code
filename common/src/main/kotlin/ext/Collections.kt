@@ -1,3 +1,7 @@
+package ext
+
+import geometry.Vec2i
+
 /**
  * Expose the 6th component for a list
  */
@@ -6,19 +10,19 @@ operator fun <T> List<T>.component6(): T {
 }
 
 /**
- * Create a ArrayDeque of the given elements or an empty if none provided
+ * Create a ArrayDeque geometry.of the given elements or an empty if none provided
  */
 fun <T> arrayDequeOf(vararg values: T): ArrayDeque<T> =
     ArrayDeque<T>().apply { addAll(values) }
 
 /**
- * Create a Point,Char grid from the given Strings
+ * Create a Point,Char ext.grid from the given Strings
  */
 val Iterable<String>.grid: Map<Vec2i, Char>
     get() = grid()
 
 /**
- * Create a Point,Char grid from the given Strings
+ * Create a Point,Char ext.grid from the given Strings
  */
 fun Iterable<String>.grid(): Map<Vec2i, Char> =
     buildMap {
@@ -30,7 +34,7 @@ fun Iterable<String>.grid(): Map<Vec2i, Char> =
     }
 
 /**
- * Create a Point,Char grid from the given Strings
+ * Create a Point,Char ext.grid from the given Strings
  */
 fun Iterable<String>.sparseGrid(ignore: Set<Char>): Map<Vec2i, Char> =
     buildMap {

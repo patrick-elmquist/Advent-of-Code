@@ -1,4 +1,4 @@
-package util
+package day.util
 
 import java.io.File
 import java.util.Properties
@@ -21,7 +21,7 @@ object Properties {
                 Properties().apply { load(reader) }.getProperty(key.value)
             }
         } else {
-            println("Could not find local.properties in project or ~/.gradle folder")
+            println("Could util.not find local.properties in project or ~/.gradle folder")
             null
         }
     }

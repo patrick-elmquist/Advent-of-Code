@@ -2,10 +2,10 @@ package day22
 
 import day.Input
 import day
-import Vec2i
-import Vec3i
-import arrayDequeOf
-import xy
+import geometry.Vec2i
+import geometry.Vec3i
+import ext.arrayDequeOf
+import geometry.xy
 import kotlin.collections.map
 import kotlin.math.abs
 import kotlin.math.min
