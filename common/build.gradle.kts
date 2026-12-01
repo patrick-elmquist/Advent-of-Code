@@ -1,9 +1,5 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-}
-
-repositories {
-    mavenCentral()
+    id("advent.kotlin-module")
 }
 
 dependencies {
@@ -14,8 +10,4 @@ dependencies {
     implementation(libs.z3.turnkey)
 
     testImplementation(kotlin("test"))
-}
-
-tasks.test {
-    useJUnitPlatform()
 }

@@ -56,5 +56,5 @@ private fun runPart(part: (Input) -> Any?, expect: Any?) {
 }
 
 private val challenge = Challenge(Year(2023), DayOfEvent(1))
-private fun test(n: Int): Input = Input(challenge, test = n, root = "../")
-private fun actual() = Input(challenge, root = "../")
+private fun test(n: Int): Input = Input(challenge, test = n)
+private fun actual() = Input(challenge)
