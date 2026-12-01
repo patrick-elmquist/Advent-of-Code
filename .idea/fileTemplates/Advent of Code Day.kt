@@ -1,4 +1,3 @@
-#set($year = ${AOC_YEAR})
 package day#if(${N} < 10)0${N}#else${N}#end
 
 import day.day

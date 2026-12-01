@@ -33,6 +33,8 @@ private fun solve(
     challenge: Challenge,
     impl: Implementation,
 ) = runBlocking {
+    printEventHeader(challenge)
+
     Network.fetchInputFile(challenge).fold(
         onSuccess = { file ->
             verifyAndRun(
@@ -52,8 +54,6 @@ private fun verifyAndRun(
     input: Input,
     impl: Implementation,
 ) {
-    printEventHeader(challenge)
-
     val emojis = StringBuilder()
     impl.parts.forEachIndexed { i, part ->
         emojis.append(

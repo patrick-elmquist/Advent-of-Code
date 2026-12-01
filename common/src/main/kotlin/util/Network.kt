@@ -19,16 +19,19 @@ object Network {
 
     suspend fun fetchInputFile(challenge: Challenge): Result<File> {
         val inputFile = Files.inputFile(challenge)
+        if (!inputFile.exists()) {
+            // First run of a day, scaffold the files to paste examples into
+            inputFile.parentFile.mkdirs()
+            Files.testFile(challenge, 1).createNewFile()
+        }
         if (Files.isNonEmpty(inputFile)) {
             return Result.success(inputFile)
         } else {
             println("Fetching ${inputFile.name}")
         }
         val session = Properties.getProperty(Key.Session)
-        if (session == null) {
-//            println("Could not find session data")
-            return Result.failure(IllegalStateException("Could not find session data"))
-        }
+            ?: return Result.failure(IllegalStateException("Could not find session data"))
+
         val client = HttpClient(Java) {
             install(Logging) {
                 level = LogLevel.NONE
@@ -47,7 +50,8 @@ object Network {
                     Result.success(inputFile)
                 }
                 HttpStatusCode.NotFound -> {
-                    println("404 - Challenge input is not available yet")
+                    println("⚠️ 404 - Challenge input is not available yet")
+                    println()
                     // Creating a dummy file to be able to run the prepared day when empty
                     inputFile.createNewFile()
                     Result.success(inputFile)

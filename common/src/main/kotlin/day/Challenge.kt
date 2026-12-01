@@ -16,7 +16,7 @@ value class Year(val number: Int) {
 @JvmInline
 value class DayOfEvent(val number: Int) {
     init {
-        require(number in 1..25)
+        require(number in 1..32)
     }
 
     override fun toString(): String {
