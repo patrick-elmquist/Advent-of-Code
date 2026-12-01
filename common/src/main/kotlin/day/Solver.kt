@@ -3,13 +3,13 @@ package day
 import day.implementation.Day
 import day.implementation.Implementation
 import day.implementation.ImplementationBlock
+import day.util.Network
+import kotlinx.coroutines.runBlocking
 import kotlin.Result.Companion.failure
 import kotlin.Result.Companion.success
 import kotlin.system.exitProcess
 import kotlin.time.Duration
 import kotlin.time.measureTimedValue
-import kotlinx.coroutines.runBlocking
-import day.util.Network
 
 typealias Algorithm = (Input) -> Any?
 
@@ -148,7 +148,7 @@ private fun printEventHeader(challenge: Challenge) {
             /-$line-+
             | $date |
             +-$line-/
-            
+
         """.trimIndent()
     )
 }

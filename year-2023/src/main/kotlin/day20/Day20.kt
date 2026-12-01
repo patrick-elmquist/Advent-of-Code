@@ -1,7 +1,7 @@
 package day20
 
-import day.Input
 import day
+import day.Input
 import ext.arrayDequeOf
 import ext.leastCommonMultiple
 

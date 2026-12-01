@@ -1,9 +1,9 @@
 package day16
 
-import geometry.Direction
-import geometry.Vec2i
 import day
 import day.grid
+import geometry.Direction
+import geometry.Vec2i
 import geometry.isHorizontal
 import geometry.isVertical
 

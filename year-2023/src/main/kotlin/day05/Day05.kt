@@ -1,7 +1,7 @@
 package day05
 
-import day.Input
 import day
+import day.Input
 import ext.sliceByBlankLine
 
 // answer #1: 340994526

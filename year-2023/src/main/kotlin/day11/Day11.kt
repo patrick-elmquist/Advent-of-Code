@@ -1,7 +1,7 @@
 package day11
 
-import day.Input
 import day
+import day.Input
 import geometry.Vec2i
 
 // answer #1: 10292708

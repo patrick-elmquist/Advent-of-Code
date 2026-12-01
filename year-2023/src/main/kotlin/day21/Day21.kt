@@ -1,10 +1,10 @@
 package day21
 
 import day
-import geometry.Vec2i
-import ext.arrayDequeOf
 import day.bounds
 import day.grid
+import ext.arrayDequeOf
+import geometry.Vec2i
 
 // answer #1: 3572
 // answer #2: 594606492802848

@@ -1,7 +1,7 @@
 package day10
 
-import day.Input
 import day
+import day.Input
 import geometry.Vec2i
 
 // answer #1: NEXPLRXK

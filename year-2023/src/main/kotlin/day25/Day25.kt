@@ -1,7 +1,7 @@
 package day25
 
-import day.Input
 import day
+import day.Input
 import ext.arrayDequeOf
 
 // answer #1: 550080

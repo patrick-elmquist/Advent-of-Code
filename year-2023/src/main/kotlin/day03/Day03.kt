@@ -1,8 +1,8 @@
 package day03
 
-import geometry.Vec2i
 import day
 import day.Input
+import geometry.Vec2i
 
 // answer #1: 532445
 // answer #2: 79842967

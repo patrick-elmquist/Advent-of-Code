@@ -1,10 +1,10 @@
 import day.Solutions
 import day.checks
 import day.hasInput
-import kotlin.test.assertEquals
 import org.junit.jupiter.api.DynamicContainer.dynamicContainer
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
+import kotlin.test.assertEquals
 
 class Year2023Test {
     @TestFactory

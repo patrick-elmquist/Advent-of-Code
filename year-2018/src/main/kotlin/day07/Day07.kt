@@ -1,7 +1,7 @@
 package day07
 
-import day.Input
 import day
+import day.Input
 import java.util.PriorityQueue
 
 // answer #1: BKCJMSDVGHQRXFYZOAULPIEWTN

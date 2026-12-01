@@ -1,9 +1,9 @@
 package day10
 
-import day.Input
 import day
-import geometry.Vec2i
+import day.Input
 import day.grid
+import geometry.Vec2i
 import java.util.PriorityQueue
 import kotlin.math.abs
 

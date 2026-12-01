@@ -1,9 +1,9 @@
 package day17
 
-import geometry.Direction
-import geometry.Vec2i
 import day
 import day.grid
+import geometry.Direction
+import geometry.Vec2i
 import geometry.nextCCW
 import geometry.nextCW
 import java.util.PriorityQueue

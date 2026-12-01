@@ -1,7 +1,7 @@
 package day08
 
-import day.Input
 import day
+import day.Input
 import java.util.LinkedList
 
 // answer #1: 37439

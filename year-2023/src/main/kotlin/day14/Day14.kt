@@ -1,8 +1,8 @@
 package day14
 
 import day
-import geometry.Vec2i
 import day.grid
+import geometry.Vec2i
 
 // answer #1: 108813
 // answer #2: 104533

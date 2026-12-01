@@ -1,10 +1,9 @@
 package day23
 
-import geometry.Vec2i
 import day
 import day.bounds
 import day.grid
-import kotlin.collections.map
+import geometry.Vec2i
 
 // answer #1: 2334
 // answer #2: 6422

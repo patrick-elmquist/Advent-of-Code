@@ -1,7 +1,7 @@
 package day04
 
-import day.Input
 import day
+import day.Input
 import kotlin.math.pow
 
 // answer #1: 28750

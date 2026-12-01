@@ -1,7 +1,7 @@
 package day18
 
-import day.Input
 import day
+import day.Input
 import geometry.Direction
 import geometry.Vec2i
 

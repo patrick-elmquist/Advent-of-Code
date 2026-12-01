@@ -1,7 +1,7 @@
 package day12
 
-import day.Input
 import day
+import day.Input
 
 // answer #1: 8180
 // answer #2: 620189727003627

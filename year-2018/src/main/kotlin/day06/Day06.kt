@@ -1,9 +1,9 @@
 package day06
 
-import geometry.Vec2i
-import ext.arrayDequeOf
 import day
+import ext.arrayDequeOf
 import ext.minMax
+import geometry.Vec2i
 
 // answer #1: 5941
 // answer #2: 40244

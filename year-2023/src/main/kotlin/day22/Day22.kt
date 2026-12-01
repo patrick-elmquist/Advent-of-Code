@@ -1,12 +1,11 @@
 package day22
 
-import day.Input
 import day
+import day.Input
+import ext.arrayDequeOf
 import geometry.Vec2i
 import geometry.Vec3i
-import ext.arrayDequeOf
 import geometry.xy
-import kotlin.collections.map
 import kotlin.math.abs
 import kotlin.math.min
 
