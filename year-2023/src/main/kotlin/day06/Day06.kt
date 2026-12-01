@@ -6,32 +6,30 @@ import day
 // answer #1: 449820
 // answer #2: 42250895
 
-fun main() {
-    day(n = 6) {
-        part1 { input ->
-            val [times, distances] = mapLinesToNumbers(input)
-                .map { it.map(String::toLong) }
+fun main() = day(n = 6) {
+    part1 { input ->
+        val [times, distances] = mapLinesToNumbers(input)
+            .map { it.map(String::toLong) }
 
-            times.zip(distances)
-                .map { [time, distance] -> countPossibleHoldTimes(time, distance) }
-                .reduce(Long::times)
-        }
-        verify {
-            expect result 449820L
-            run test 1 expect 288L
-        }
+        times.zip(distances)
+            .map { [time, distance] -> countPossibleHoldTimes(time, distance) }
+            .reduce(Long::times)
+    }
+    verify {
+        expect result 449820L
+        run test 1 expect 288L
+    }
 
-        part2 { input ->
-            val [time, distance] = mapLinesToNumbers(input)
-                .map { it.joinToString("") }
-                .map(String::toLong)
+    part2 { input ->
+        val [time, distance] = mapLinesToNumbers(input)
+            .map { it.joinToString("") }
+            .map(String::toLong)
 
-            countPossibleHoldTimes(time, distance)
-        }
-        verify {
-            expect result 42250895L
-            run test 1 expect 71503L
-        }
+        countPossibleHoldTimes(time, distance)
+    }
+    verify {
+        expect result 42250895L
+        run test 1 expect 71503L
     }
 }
 

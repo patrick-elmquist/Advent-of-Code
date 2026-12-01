@@ -7,23 +7,21 @@ import java.util.LinkedList
 // answer #1: 37439
 // answer #2: 20815
 
-fun main() {
-    day(n = 8) {
-        part1 { input ->
-            solve1(parseNodes(input))
-        }
-        verify {
-            expect result 37439
-            run test 1 expect 138
-        }
+fun main() = day(n = 8) {
+    part1 { input ->
+        solve1(parseNodes(input))
+    }
+    verify {
+        expect result 37439
+        run test 1 expect 138
+    }
 
-        part2 { input ->
-            solve2(parseNodes(input))
-        }
-        verify {
-            expect result 20815
-            run test 1 expect 66
-        }
+    part2 { input ->
+        solve2(parseNodes(input))
+    }
+    verify {
+        expect result 20815
+        run test 1 expect 66
     }
 }
 

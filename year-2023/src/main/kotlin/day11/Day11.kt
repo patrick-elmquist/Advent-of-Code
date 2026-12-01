@@ -7,22 +7,20 @@ import geometry.Vec2i
 // answer #1: 10292708
 // answer #2: 790194712336
 
-fun main() {
-    day(n = 11) {
-        part1 { input ->
-            calculateSumOfDistances(input, expandMultiplier = 1)
-        }
-        verify {
-            expect result 10292708L
-            run test 1 expect 374L
-        }
+fun main() = day(n = 11) {
+    part1 { input ->
+        calculateSumOfDistances(input, expandMultiplier = 1)
+    }
+    verify {
+        expect result 10292708L
+        run test 1 expect 374L
+    }
 
-        part2 { input ->
-            calculateSumOfDistances(input, expandMultiplier = 1_000_000 - 1)
-        }
-        verify {
-            expect result 790194712336L
-        }
+    part2 { input ->
+        calculateSumOfDistances(input, expandMultiplier = 1_000_000 - 1)
+    }
+    verify {
+        expect result 790194712336L
     }
 }
 

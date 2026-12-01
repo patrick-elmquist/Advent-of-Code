@@ -6,31 +6,29 @@ import day.Input
 // answer #1: 118599
 // answer #2: 33949
 
-fun main() {
-    day(n = 4) {
-        part1 { input ->
-            val logs = parseLogs(input)
-            val [id, record] = logs.maxBy { it.value.sum() }
-            id * record.indices.maxBy { record[it] }
-        }
-        verify {
-            expect result 118599
-            run test 1 expect 240
-        }
+fun main() = day(n = 4) {
+    part1 { input ->
+        val logs = parseLogs(input)
+        val [id, record] = logs.maxBy { it.value.sum() }
+        id * record.indices.maxBy { record[it] }
+    }
+    verify {
+        expect result 118599
+        run test 1 expect 240
+    }
 
-        part2 { input ->
-            parseLogs(input)
-                .map { [name, minutes] ->
-                    val maxMinute = minutes.indices.maxBy { minutes[it] }
-                    minutes[maxMinute] to name * maxMinute
-                }
-                .maxBy { it.first }
-                .second
-        }
-        verify {
-            expect result 33949
-            run test 1 expect 4455
-        }
+    part2 { input ->
+        parseLogs(input)
+            .map { [name, minutes] ->
+                val maxMinute = minutes.indices.maxBy { minutes[it] }
+                minutes[maxMinute] to name * maxMinute
+            }
+            .maxBy { it.first }
+            .second
+    }
+    verify {
+        expect result 33949
+        run test 1 expect 4455
     }
 }
 

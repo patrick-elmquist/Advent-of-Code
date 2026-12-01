@@ -5,33 +5,31 @@ import day
 // answer #1: 1702218515
 // answer #2: 925
 
-fun main() {
-    day(n = 9) {
-        part1 { input ->
-            input.lines.sumOf { line ->
-                createStepsFromLine(line)
-                    .reversed()
-                    .map(List<Int>::last)
-                    .reduce { acc, n -> acc + n }
-            }
+fun main() = day(n = 9) {
+    part1 { input ->
+        input.lines.sumOf { line ->
+            createStepsFromLine(line)
+                .reversed()
+                .map(List<Int>::last)
+                .reduce { acc, n -> acc + n }
         }
-        verify {
-            expect result 1702218515
-            run test 1 expect 114
-        }
+    }
+    verify {
+        expect result 1702218515
+        run test 1 expect 114
+    }
 
-        part2 { input ->
-            input.lines.sumOf { line ->
-                createStepsFromLine(line)
-                    .reversed()
-                    .map(List<Int>::first)
-                    .reduce { acc, n -> n - acc }
-            }
+    part2 { input ->
+        input.lines.sumOf { line ->
+            createStepsFromLine(line)
+                .reversed()
+                .map(List<Int>::first)
+                .reduce { acc, n -> n - acc }
         }
-        verify {
-            expect result 925
-            run test 1 expect 2
-        }
+    }
+    verify {
+        expect result 925
+        run test 1 expect 2
     }
 }
 

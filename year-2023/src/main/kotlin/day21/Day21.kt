@@ -9,51 +9,49 @@ import day.grid
 // answer #1: 3572
 // answer #2: 594606492802848
 
-fun main() {
-    day(n = 21) {
-        part1 { input ->
-            val grid = input.grid
-            val start = grid.entries.first { it.value == 'S' }.key
-            findEndPoints(grid, start, steps = 64)
-        }
-        verify {
-            expect result 3572L
-        }
+fun main() = day(n = 21) {
+    part1 { input ->
+        val grid = input.grid
+        val start = grid.entries.first { it.value == 'S' }.key
+        findEndPoints(grid, start, steps = 64)
+    }
+    verify {
+        expect result 3572L
+    }
 
-        part2 { input ->
-            val grid = input.grid
-            val start = grid.entries.first { it.value == 'S' }.key
-            val [width, height] = input.bounds
+    part2 { input ->
+        val grid = input.grid
+        val start = grid.entries.first { it.value == 'S' }.key
+        val [width, height] = input.bounds
 
-            val targetSteps = 26501365L
-            val cycles = targetSteps / width
-            val reminder = targetSteps % width
-            val points = mutableListOf<Vec2i>()
+        val targetSteps = 26501365L
+        val cycles = targetSteps / width
+        val reminder = targetSteps % width
+        val points = mutableListOf<Vec2i>()
 
-            var steps = 0
-            var todo = setOf(start)
-            repeat(3) { i ->
-                while (steps < i * width + reminder) {
-                    todo = todo.flatMap { point ->
-                        point.neighbors()
-                            .filter { (x, y) ->
-                                val wrapped = Vec2i(
-                                    x = (x % width + width) % width,
-                                    y = (y % height + height) % height
-                                )
-                                grid[wrapped] != '#'
-                            }
-                    }.toSet()
-                    steps++
-                }
-                points += Vec2i(i, todo.size)
+        var steps = 0
+        var todo = setOf(start)
+        repeat(3) { i ->
+            while (steps < i * width + reminder) {
+                todo = todo.flatMap { point ->
+                    point.neighbors()
+                        .filter { (x, y) ->
+                            val wrapped = Vec2i(
+                                x = (x % width + width) % width,
+                                y = (y % height + height) % height
+                            )
+                            grid[wrapped] != '#'
+                        }
+                }.toSet()
+                steps++
             }
+            points += Vec2i(i, todo.size)
+        }
 
-            findTotal(cycles, points)
-        }
-        verify {
-            expect result 594606492802848L
-        }
+        findTotal(cycles, points)
+    }
+    verify {
+        expect result 594606492802848L
     }
 }
 

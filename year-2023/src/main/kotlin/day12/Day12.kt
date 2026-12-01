@@ -6,32 +6,30 @@ import day
 // answer #1: 8180
 // answer #2: 620189727003627
 
-fun main() {
-    day(n = 12) {
-        part1 { input ->
-            parseInput(input)
-                .sumOf { [springs, groups] ->
-                    countCombinations(springs = springs, groups = groups)
-                }
-        }
-        verify {
-            expect result 8180L
-            run test 1 expect 21L
-        }
+fun main() = day(n = 12) {
+    part1 { input ->
+        parseInput(input)
+            .sumOf { [springs, groups] ->
+                countCombinations(springs = springs, groups = groups)
+            }
+    }
+    verify {
+        expect result 8180L
+        run test 1 expect 21L
+    }
 
-        part2 { input ->
-            parseInput(input)
-                .sumOf { [springs, group] ->
-                    countCombinations(
-                        springs = repeat5Times { springs }.joinToString("?"),
-                        groups = repeat5Times { group }.flatten(),
-                    )
-                }
-        }
-        verify {
-            expect result 620189727003627L
-            run test 1 expect 525152L
-        }
+    part2 { input ->
+        parseInput(input)
+            .sumOf { [springs, group] ->
+                countCombinations(
+                    springs = repeat5Times { springs }.joinToString("?"),
+                    groups = repeat5Times { group }.flatten(),
+                )
+            }
+    }
+    verify {
+        expect result 620189727003627L
+        run test 1 expect 525152L
     }
 }
 

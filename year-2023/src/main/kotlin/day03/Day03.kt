@@ -7,30 +7,28 @@ import day.Input
 // answer #1: 532445
 // answer #2: 79842967
 
-fun main() {
-    day(n = 3) {
-        part1 { input ->
-            val [parts, symbols] = parsePartsAndSymbols(input)
-            parts.filter { part -> part.neighbors.any { it in symbols } }
-                .sumOf(Part::value)
-        }
-        verify {
-            expect result 532445
-            run test 1 expect 4361
-        }
+fun main() = day(n = 3) {
+    part1 { input ->
+        val [parts, symbols] = parsePartsAndSymbols(input)
+        parts.filter { part -> part.neighbors.any { it in symbols } }
+            .sumOf(Part::value)
+    }
+    verify {
+        expect result 532445
+        run test 1 expect 4361
+    }
 
-        part2 { input ->
-            val [parts, symbols] = parsePartsAndSymbols(input)
-            symbols.filter { [_, symbol] -> symbol == '*' }
-                .keys
-                .map { position -> parts.filter { part -> position in part.neighbors }.map(Part::value) }
-                .filter { partNumbers -> partNumbers.size == 2 }
-                .sumOf { partNumbers -> partNumbers.reduce(Int::times) }
-        }
-        verify {
-            expect result 79842967
-            run test 1 expect 467835
-        }
+    part2 { input ->
+        val [parts, symbols] = parsePartsAndSymbols(input)
+        symbols.filter { [_, symbol] -> symbol == '*' }
+            .keys
+            .map { position -> parts.filter { part -> position in part.neighbors }.map(Part::value) }
+            .filter { partNumbers -> partNumbers.size == 2 }
+            .sumOf { partNumbers -> partNumbers.reduce(Int::times) }
+    }
+    verify {
+        expect result 79842967
+        run test 1 expect 467835
     }
 }
 

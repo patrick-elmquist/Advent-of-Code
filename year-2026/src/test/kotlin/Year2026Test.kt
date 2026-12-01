@@ -10,14 +10,13 @@ class Year2026Test {
     @TestFactory
     fun days() = (1..25).mapNotNull { n ->
         val challenge = event2026(n)
-        // Loading the class declares the day, which registers it. Days
-        // without an input are skipped, as loading would scaffold files.
+        // Days without an input are skipped, as declaring would scaffold files
         if (!challenge.hasInput()) return@mapNotNull null
         val className = "day%02d.Day%02dKt".format(n, n)
-        runCatching { Class.forName(className) }.getOrNull()
+        val solution = Solutions.declare(challenge, className)
             ?: return@mapNotNull null
 
-        val checks = Solutions[challenge]?.checks().orEmpty()
+        val checks = solution.checks()
         dynamicContainer(
             "Day %02d".format(n),
             checks.map { check ->

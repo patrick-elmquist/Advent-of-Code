@@ -17,28 +17,26 @@ import geometry.Vec2i
 //     #....#..######..#....#..#.......######..#....#..#....#..#....#
 // answer #2: 10459
 
-fun main() {
-    day(n = 10) {
-        part1 { input ->
-            val points = parsePoints(input)
-            val seconds = calculateSecondsUntilAlignment(points)
-            points.forEach { it.set(seconds = seconds) }
-            printMap(points)
-            seconds
-        }
-        verify {
-            expect result 10459
-            run test 1 expect 3
-        }
+fun main() = day(n = 10) {
+    part1 { input ->
+        val points = parsePoints(input)
+        val seconds = calculateSecondsUntilAlignment(points)
+        points.forEach { it.set(seconds = seconds) }
+        printMap(points)
+        seconds
+    }
+    verify {
+        expect result 10459
+        run test 1 expect 3
+    }
 
-        part2 { input ->
-            val points = parsePoints(input)
-            calculateSecondsUntilAlignment(points)
-        }
-        verify {
-            expect result 10459
-            run test 1 expect 3
-        }
+    part2 { input ->
+        val points = parsePoints(input)
+        calculateSecondsUntilAlignment(points)
+    }
+    verify {
+        expect result 10459
+        run test 1 expect 3
     }
 }
 

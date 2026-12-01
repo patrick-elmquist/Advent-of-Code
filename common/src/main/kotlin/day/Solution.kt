@@ -12,7 +12,9 @@ class Solution internal constructor(
     val challenge: Challenge,
     val implementation: Implementation,
 ) {
-    fun run() = solve(challenge, implementation)
+    fun run() {
+        if (!Solutions.isDeclareOnly) solve(challenge, implementation)
+    }
     operator fun invoke() = run()
 }
 
@@ -31,4 +33,25 @@ object Solutions {
     }
 
     operator fun get(challenge: Challenge): Solution? = registered[challenge]
+
+    private val declareOnly = ThreadLocal.withInitial { false }
+
+    internal val isDeclareOnly: Boolean get() = declareOnly.get()
+
+    /**
+     * Declares the challenge by loading [className] and invoking its `main`,
+     * with [Solution.run] turned into a no-op. Also covers days that
+     * declare their solution as a top-level property.
+     */
+    fun declare(challenge: Challenge, className: String): Solution? {
+        declareOnly.set(true)
+        try {
+            val type = runCatching { Class.forName(className) }.getOrNull()
+                ?: return null
+            runCatching { type.getMethod("main") }.getOrNull()?.invoke(null)
+        } finally {
+            declareOnly.set(false)
+        }
+        return get(challenge)
+    }
 }

@@ -6,64 +6,62 @@ import geometry.Vec2i
 // answer #1: 33,45
 // answer #2: 233,116,15
 
-fun main() {
-    day(n = 11) {
-        part1 { input ->
-            val serialNumber = input.lines.first().toLong()
-            val range = 1..300
+fun main() = day(n = 11) {
+    part1 { input ->
+        val serialNumber = input.lines.first().toLong()
+        val range = 1..300
 
-            val cells = calculateCells(range, serialNumber)
+        val cells = calculateCells(range, serialNumber)
 
-            val (x, y) = cells.keys
-                .maxBy { cell ->
-                    square(cell, size = 3)
-                        .takeIf { square -> square.all { it in cells } }
-                        ?.sumOf { cells.getValue(it) }
-                        ?: Long.MIN_VALUE
-                }
-
-            "$x,$y"
-        }
-        verify {
-            expect result "33,45"
-            run test 1 expect "33,45"
-        }
-
-        part2 { input ->
-            val serialNumber = input.lines.first().toLong()
-            val range = 1..300
-            val cells = calculateCells(range, serialNumber)
-
-            var overallMax: Triple<Long, Vec2i, Int>? = null
-            val cellSums = cells.toMutableMap()
-            var size = 1
-            while (size <= 300) {
-                cellSums.forEach { (key, value) ->
-                    val newBorderSum = squareBorder(key, size)
-                        .takeIf { square -> square.all { it in cells } }
-                        ?.sumOf { cells.getValue(it) }
-                        ?: 0L
-                    cellSums[key] = value + newBorderSum
-                }
-
-                val [maxKey, maxValue] = cellSums.maxBy { it.value }
-                overallMax = when {
-                    overallMax == null -> Triple(maxValue, maxKey, size)
-                    maxValue > overallMax.first -> Triple(maxValue, maxKey, size)
-                    maxValue < overallMax.first -> break
-                    else -> overallMax
-                }
-
-                size++
+        val (x, y) = cells.keys
+            .maxBy { cell ->
+                square(cell, size = 3)
+                    .takeIf { square -> square.all { it in cells } }
+                    ?.sumOf { cells.getValue(it) }
+                    ?: Long.MIN_VALUE
             }
 
-            val [_, pos, gridSize] = overallMax!!
-            "${pos.x},${pos.y},$gridSize"
+        "$x,$y"
+    }
+    verify {
+        expect result "33,45"
+        run test 1 expect "33,45"
+    }
+
+    part2 { input ->
+        val serialNumber = input.lines.first().toLong()
+        val range = 1..300
+        val cells = calculateCells(range, serialNumber)
+
+        var overallMax: Triple<Long, Vec2i, Int>? = null
+        val cellSums = cells.toMutableMap()
+        var size = 1
+        while (size <= 300) {
+            cellSums.forEach { (key, value) ->
+                val newBorderSum = squareBorder(key, size)
+                    .takeIf { square -> square.all { it in cells } }
+                    ?.sumOf { cells.getValue(it) }
+                    ?: 0L
+                cellSums[key] = value + newBorderSum
+            }
+
+            val [maxKey, maxValue] = cellSums.maxBy { it.value }
+            overallMax = when {
+                overallMax == null -> Triple(maxValue, maxKey, size)
+                maxValue > overallMax.first -> Triple(maxValue, maxKey, size)
+                maxValue < overallMax.first -> break
+                else -> overallMax
+            }
+
+            size++
         }
-        verify {
-            expect result "233,116,15"
-            run test 1 expect "90,269,16"
-        }
+
+        val [_, pos, gridSize] = overallMax!!
+        "${pos.x},${pos.y},$gridSize"
+    }
+    verify {
+        expect result "233,116,15"
+        run test 1 expect "90,269,16"
     }
 }
 

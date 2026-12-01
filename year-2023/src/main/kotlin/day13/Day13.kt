@@ -8,50 +8,48 @@ import kotlin.math.min
 // answer #1: 35538
 // answer #2: 30442
 
-fun main() {
-    day(n = 13) {
-        part1 { input ->
-            input.lines.sliceByBlankLine().fold(0) { acc, pattern ->
-                val [cols, rows] = parseColsAndRows(pattern)
-                val [l, a] = findReflectionDistance(cols, rows)
-                acc + l + a * 100
-            }
+fun main() = day(n = 13) {
+    part1 { input ->
+        input.lines.sliceByBlankLine().fold(0) { acc, pattern ->
+            val [cols, rows] = parseColsAndRows(pattern)
+            val [l, a] = findReflectionDistance(cols, rows)
+            acc + l + a * 100
         }
-        verify {
-            expect result 35538
-            run test 1 expect 405
-        }
+    }
+    verify {
+        expect result 35538
+        run test 1 expect 405
+    }
 
-        part2 { input ->
-            input.lines.sliceByBlankLine().fold(0) { acc, pattern ->
-                val [cols, rows] = parseColsAndRows(pattern)
-                val point = findDiffPoint(cols, rows)
-                val [repairedCols, repairedRows] = pattern
-                    .mapIndexed { y, row ->
-                        if (y == point.y) {
-                            row.toMutableList()
-                                .apply { set(point.x, if (get(point.x) == '#') '.' else '#') }
-                                .joinToString("")
-                        } else {
-                            row
-                        }
+    part2 { input ->
+        input.lines.sliceByBlankLine().fold(0) { acc, pattern ->
+            val [cols, rows] = parseColsAndRows(pattern)
+            val point = findDiffPoint(cols, rows)
+            val [repairedCols, repairedRows] = pattern
+                .mapIndexed { y, row ->
+                    if (y == point.y) {
+                        row.toMutableList()
+                            .apply { set(point.x, if (get(point.x) == '#') '.' else '#') }
+                            .joinToString("")
+                    } else {
+                        row
                     }
-                    .let { parseColsAndRows(it) }
+                }
+                .let { parseColsAndRows(it) }
 
-                val [unmodifiedLeft, unmodifiedAbove] = findReflectionDistance(cols, rows)
-                val [l, a] = findReflectionDistance(
-                    cols = repairedCols,
-                    rows = repairedRows,
-                    ignoreLeft = unmodifiedLeft,
-                    ignoreAbove = unmodifiedAbove
-                )
-                acc + l + a * 100
-            }
+            val [unmodifiedLeft, unmodifiedAbove] = findReflectionDistance(cols, rows)
+            val [l, a] = findReflectionDistance(
+                cols = repairedCols,
+                rows = repairedRows,
+                ignoreLeft = unmodifiedLeft,
+                ignoreAbove = unmodifiedAbove
+            )
+            acc + l + a * 100
         }
-        verify {
-            expect result 30442
-            run test 1 expect 400
-        }
+    }
+    verify {
+        expect result 30442
+        run test 1 expect 400
     }
 }
 

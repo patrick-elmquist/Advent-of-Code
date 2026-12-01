@@ -10,61 +10,59 @@ import kotlin.math.abs
 // answer #1: 6682
 // answer #2: 353
 
-fun main() {
-    day(n = 10) {
-        part1 { input ->
-            val [map, start] = parseMapAndStart(input)
-            val path = mutableMapOf(start to 0)
-            val queue = PriorityQueue<Vec2i> { a, b -> path.getValue(a) - path.getValue(b) }
-            queue.add(start)
-            while (queue.isNotEmpty()) {
-                val current = queue.poll()
-                val dist = path.getValue(current)
+fun main() = day(n = 10) {
+    part1 { input ->
+        val [map, start] = parseMapAndStart(input)
+        val path = mutableMapOf(start to 0)
+        val queue = PriorityQueue<Vec2i> { a, b -> path.getValue(a) - path.getValue(b) }
+        queue.add(start)
+        while (queue.isNotEmpty()) {
+            val current = queue.poll()
+            val dist = path.getValue(current)
 
-                queue += getPathCandidates(map, current)
+            queue += getPathCandidates(map, current)
+                .filter { it !in path }
+                .onEach { path[it] = dist + 1 }
+        }
+        path.values.max()
+    }
+    verify {
+        expect result 6682
+        run test 1 expect 4
+        run test 2 expect 8
+    }
+
+    part2 { input ->
+        val [map, start] = parseMapAndStart(input)
+        val path = mutableMapOf(start to 0)
+        val queue = PriorityQueue<Vec2i> { a, b -> path.getValue(a) - path.getValue(b) }
+        queue.add(start)
+        while (queue.isNotEmpty()) {
+            val current = queue.poll()
+            val dist = path.getValue(current)
+
+            val candidates = getPathCandidates(map, current)
+            if (current == start) {
+                // Only add first to get loop in order
+                queue += candidates.first()
+                    .also { path[it] = dist + 1 }
+            } else {
+                queue += candidates
                     .filter { it !in path }
                     .onEach { path[it] = dist + 1 }
             }
-            path.values.max()
-        }
-        verify {
-            expect result 6682
-            run test 1 expect 4
-            run test 2 expect 8
         }
 
-        part2 { input ->
-            val [map, start] = parseMapAndStart(input)
-            val path = mutableMapOf(start to 0)
-            val queue = PriorityQueue<Vec2i> { a, b -> path.getValue(a) - path.getValue(b) }
-            queue.add(start)
-            while (queue.isNotEmpty()) {
-                val current = queue.poll()
-                val dist = path.getValue(current)
-
-                val candidates = getPathCandidates(map, current)
-                if (current == start) {
-                    // Only add first to get loop in order
-                    queue += candidates.first()
-                        .also { path[it] = dist + 1 }
-                } else {
-                    queue += candidates
-                        .filter { it !in path }
-                        .onEach { path[it] = dist + 1 }
-                }
-            }
-
-            // Pick's Theorem
-            // A = i + b/2 - 1  <>  i = A - b/2 + 1
-            val loop = path.keys.toList()
-            calculateGaussArea(loop) - loop.size / 2 + 1
-        }
-        verify {
-            expect result 353
-            run test 3 expect 4
-            run test 4 expect 4
-            run test 5 expect 8
-        }
+        // Pick's Theorem
+        // A = i + b/2 - 1  <>  i = A - b/2 + 1
+        val loop = path.keys.toList()
+        calculateGaussArea(loop) - loop.size / 2 + 1
+    }
+    verify {
+        expect result 353
+        run test 3 expect 4
+        run test 4 expect 4
+        run test 5 expect 8
     }
 }
 

@@ -6,23 +6,21 @@ import day.Input
 // answer #1: 55834
 // answer #2: 53221
 
-fun main() {
-    day(n = 1) {
-        part1 { input ->
-            solve1(input)
-        }
-        verify {
-            expect result 55834
-            run test 1 expect 142
-        }
+fun main() = day(n = 1) {
+    part1 { input ->
+        solve1(input)
+    }
+    verify {
+        expect result 55834
+        run test 1 expect 142
+    }
 
-        part2 { input ->
-            solve2(input)
-        }
-        verify {
-            expect result 53221
-            run test 2 expect 281
-        }
+    part2 { input ->
+        solve2(input)
+    }
+    verify {
+        expect result 53221
+        run test 2 expect 281
     }
 }
 

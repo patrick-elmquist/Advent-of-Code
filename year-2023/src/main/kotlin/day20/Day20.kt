@@ -13,53 +13,51 @@ private const val high = "high"
 private const val on = "on"
 private const val off = "off"
 
-fun main() {
-    day(n = 20) {
-        part1 { input ->
-            val map = parseModuleToDestinationsMap(input)
-            val nameToModule = nameToModule(map)
+fun main() = day(n = 20) {
+    part1 { input ->
+        val map = parseModuleToDestinationsMap(input)
+        val nameToModule = nameToModule(map)
 
+        var state = State()
+        repeat(1000) {
+            state = pushButton(
+                map = map,
+                nameToModule = nameToModule,
+                state = state,
+                start = "broadcaster"
+            )
+        }
+        state.lows * state.highs
+    }
+    verify {
+        expect result 731517480L
+        run test 1 expect 32000000L
+        run test 2 expect 11687500L
+    }
+
+    part2 { input ->
+        val map = parseModuleToDestinationsMap(input)
+        val loopStartModules = map.getValue("broadcaster")
+        val nameToModule = nameToModule(map)
+
+        loopStartModules.map { start ->
             var state = State()
-            repeat(1000) {
+            var counter = 0L
+            while (!state.done) {
                 state = pushButton(
                     map = map,
                     nameToModule = nameToModule,
                     state = state,
-                    start = "broadcaster"
+                    start = start,
+                    endCriteria = "kh" to high // Node leading to rx
                 )
+                counter++
             }
-            state.lows * state.highs
-        }
-        verify {
-            expect result 731517480L
-            run test 1 expect 32000000L
-            run test 2 expect 11687500L
-        }
-
-        part2 { input ->
-            val map = parseModuleToDestinationsMap(input)
-            val loopStartModules = map.getValue("broadcaster")
-            val nameToModule = nameToModule(map)
-
-            loopStartModules.map { start ->
-                var state = State()
-                var counter = 0L
-                while (!state.done) {
-                    state = pushButton(
-                        map = map,
-                        nameToModule = nameToModule,
-                        state = state,
-                        start = start,
-                        endCriteria = "kh" to high // Node leading to rx
-                    )
-                    counter++
-                }
-                counter
-            }.reduce(::leastCommonMultiple)
-        }
-        verify {
-            expect result 244178746156661L
-        }
+            counter
+        }.reduce(::leastCommonMultiple)
+    }
+    verify {
+        expect result 244178746156661L
     }
 }
 

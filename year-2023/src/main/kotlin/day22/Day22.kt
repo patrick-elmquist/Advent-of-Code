@@ -13,63 +13,61 @@ import kotlin.math.min
 // answer #1: 448
 // answer #2: 57770
 
-fun main() {
-    day(n = 22) {
-        part1 { input ->
-            val blocks = parseInput(input)
-            val settledBlocks = letBlocksSettle(blocks)
-            settledBlocks.size - findCriticalBlocks(settledBlocks).size
-        }
-        verify {
-            expect result 448
-            run test 1 expect 5
-        }
+fun main() = day(n = 22) {
+    part1 { input ->
+        val blocks = parseInput(input)
+        val settledBlocks = letBlocksSettle(blocks)
+        settledBlocks.size - findCriticalBlocks(settledBlocks).size
+    }
+    verify {
+        expect result 448
+        run test 1 expect 5
+    }
 
-        part2 { input ->
-            val blocks = parseInput(input)
-            val settledBlocks = letBlocksSettle(blocks)
+    part2 { input ->
+        val blocks = parseInput(input)
+        val settledBlocks = letBlocksSettle(blocks)
 
-            val blockFromPoint = settledBlocks.flatMap { block -> block.range.map { it to block } }.toMap()
-            val blockStandingOn = mutableMapOf<Block, Set<Block>>().withDefault { emptySet() }
-            val blockUpholding = mutableMapOf<Block, Set<Block>>().withDefault { emptySet() }
-            settledBlocks.forEach { block ->
-                val contactPoints = block.bottom
-                    .map { it.copy(z = it.z - 1) }
-                    .mapNotNull { point -> blockFromPoint[point] }
-                    .toSet()
+        val blockFromPoint = settledBlocks.flatMap { block -> block.range.map { it to block } }.toMap()
+        val blockStandingOn = mutableMapOf<Block, Set<Block>>().withDefault { emptySet() }
+        val blockUpholding = mutableMapOf<Block, Set<Block>>().withDefault { emptySet() }
+        settledBlocks.forEach { block ->
+            val contactPoints = block.bottom
+                .map { it.copy(z = it.z - 1) }
+                .mapNotNull { point -> blockFromPoint[point] }
+                .toSet()
 
-                blockStandingOn[block] = contactPoints
-                contactPoints.forEach { bear ->
-                    blockUpholding.merge(bear, setOf(block), Set<Block>::plus)
-                }
+            blockStandingOn[block] = contactPoints
+            contactPoints.forEach { bear ->
+                blockUpholding.merge(bear, setOf(block), Set<Block>::plus)
             }
+        }
 
-            findCriticalBlocks(settledBlocks).sumOf { b ->
-                val queue = arrayDequeOf<Block>()
-                queue += blockUpholding.getValue(b)
-                    .filter { blockStandingOn.getValue(it).size == 1 }
-                val falling = queue.toMutableSet()
+        findCriticalBlocks(settledBlocks).sumOf { b ->
+            val queue = arrayDequeOf<Block>()
+            queue += blockUpholding.getValue(b)
+                .filter { blockStandingOn.getValue(it).size == 1 }
+            val falling = queue.toMutableSet()
 
-                while (queue.isNotEmpty()) {
-                    val block = queue.removeFirst()
+            while (queue.isNotEmpty()) {
+                val block = queue.removeFirst()
 
-                    blockUpholding.getValue(block)
-                        .filter { it !in falling }
-                        .forEach { above ->
-                            val contactPoints = blockStandingOn.getValue(above)
-                            if (contactPoints.all { it in falling }) {
-                                queue += above
-                                falling += above
-                            }
+                blockUpholding.getValue(block)
+                    .filter { it !in falling }
+                    .forEach { above ->
+                        val contactPoints = blockStandingOn.getValue(above)
+                        if (contactPoints.all { it in falling }) {
+                            queue += above
+                            falling += above
                         }
-                }
-                falling.size
+                    }
             }
+            falling.size
         }
-        verify {
-            expect result 57770
-            run test 1 expect 7
-        }
+    }
+    verify {
+        expect result 57770
+        run test 1 expect 7
     }
 }
 

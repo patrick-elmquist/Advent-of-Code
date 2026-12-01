@@ -7,82 +7,80 @@ import java.util.PriorityQueue
 // answer #1: BKCJMSDVGHQRXFYZOAULPIEWTN
 // answer #2: 1040
 
-fun main() {
-    day(n = 7) {
-        part1 { input ->
-            val [unlocks, blocked] = buildDependencies(input)
+fun main() = day(n = 7) {
+    part1 { input ->
+        val [unlocks, blocked] = buildDependencies(input)
 
-            val start = findStart(blocked)
-            val queue = PriorityQueue(Char::compareTo)
-            queue += start
-            blocked -= start
+        val start = findStart(blocked)
+        val queue = PriorityQueue(Char::compareTo)
+        queue += start
+        blocked -= start
 
-            buildString {
-                while (queue.isNotEmpty()) {
-                    val current = queue.poll()
-                    append(current)
+        buildString {
+            while (queue.isNotEmpty()) {
+                val current = queue.poll()
+                append(current)
 
-                    unlocks[current]?.forEach { next ->
-                        blocked.getValue(next) -= current
-                    }
-
-                    val unblocked = blocked.filterValues { it.isEmpty() }.keys
-                    blocked -= unblocked
-                    queue += unblocked
+                unlocks[current]?.forEach { next ->
+                    blocked.getValue(next) -= current
                 }
-            }
-        }
-        verify {
-            expect result "BKCJMSDVGHQRXFYZOAULPIEWTN"
-            run test 1 expect "CABDFE"
-        }
-
-        part2 { input ->
-            val extra = if (input.isTest) 0 else 60
-            val workerCount = if (input.isTest) 2 else 4
-
-            val [unlocks, blocked] = buildDependencies(input)
-            val start = findStart(blocked)
-
-            val queue = PriorityQueue(Char::compareTo)
-            queue += start
-            blocked -= start
-
-            val workers = Array(workerCount) { Worker(extra) }
-            var time = -1
-            while (queue.isNotEmpty() || workers.any { it.isBusy }) {
-                workers
-                    .filter(Worker::isBusy)
-                    .forEach { worker ->
-                        val output = worker.tick()
-                        if (output != null) {
-                            unlocks[output]?.forEach { next ->
-                                blocked.getValue(next) -= output
-                            }
-                        }
-                    }
 
                 val unblocked = blocked.filterValues { it.isEmpty() }.keys
                 blocked -= unblocked
                 queue += unblocked
+            }
+        }
+    }
+    verify {
+        expect result "BKCJMSDVGHQRXFYZOAULPIEWTN"
+        run test 1 expect "CABDFE"
+    }
 
-                workers
-                    .filterNot(Worker::isBusy)
-                    .forEach {
-                        if (queue.isNotEmpty()) {
-                            it.doWork(queue.poll())
+    part2 { input ->
+        val extra = if (input.isTest) 0 else 60
+        val workerCount = if (input.isTest) 2 else 4
+
+        val [unlocks, blocked] = buildDependencies(input)
+        val start = findStart(blocked)
+
+        val queue = PriorityQueue(Char::compareTo)
+        queue += start
+        blocked -= start
+
+        val workers = Array(workerCount) { Worker(extra) }
+        var time = -1
+        while (queue.isNotEmpty() || workers.any { it.isBusy }) {
+            workers
+                .filter(Worker::isBusy)
+                .forEach { worker ->
+                    val output = worker.tick()
+                    if (output != null) {
+                        unlocks[output]?.forEach { next ->
+                            blocked.getValue(next) -= output
                         }
                     }
+                }
 
-                time++
-            }
+            val unblocked = blocked.filterValues { it.isEmpty() }.keys
+            blocked -= unblocked
+            queue += unblocked
 
-            time
+            workers
+                .filterNot(Worker::isBusy)
+                .forEach {
+                    if (queue.isNotEmpty()) {
+                        it.doWork(queue.poll())
+                    }
+                }
+
+            time++
         }
-        verify {
-            expect result 1040
-            run test 1 expect 15
-        }
+
+        time
+    }
+    verify {
+        expect result 1040
+        run test 1 expect 15
     }
 }
 

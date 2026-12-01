@@ -6,9 +6,7 @@ import day.Input
 // answer #1: 369234600
 // answer #2: 449414595
 
-fun main() = day.run()
-
-private val day = day(n = 1) {
+fun main() = day(n = 1) {
     part1 { input ->
         countAndSortIds(input)
             .take(3)

@@ -1,14 +1,11 @@
 import day.Challenge
 import day.DayOfEvent
 import day.Year
+import day.define
 import day.implementation.ImplementationBlock
-import day.solve
 
 internal fun day(n: Int, impl: ImplementationBlock.() -> Unit) =
-    solve(
-        challenge = Challenge(
-            day = DayOfEvent(n),
-            year = Year(2018),
-        ),
-        impl = impl
-    )
+    define(challenge = event2018(n), impl = impl).run()
+
+internal fun event2018(n: Int) =
+    Challenge(day = DayOfEvent(n), year = Year(2018))

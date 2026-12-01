@@ -12,37 +12,35 @@ import geometry.isVertical
 
 private typealias Beam = Pair<Vec2i, Direction>
 
-fun main() {
-    day(n = 16) {
-        part1 { input ->
-            countEnergizedTiles(
-                map = input.grid,
-                origin = Vec2i(0, 0) to Direction.Right,
-            )
-        }
-        verify {
-            expect result 7067
-            run test 1 expect 46
-        }
+fun main() = day(n = 16) {
+    part1 { input ->
+        countEnergizedTiles(
+            map = input.grid,
+            origin = Vec2i(0, 0) to Direction.Right,
+        )
+    }
+    verify {
+        expect result 7067
+        run test 1 expect 46
+    }
 
-        part2 { input ->
-            val map = input.grid
-            val points = map.keys
-            val lastRowIndex = input.lines.lastIndex
-            val lastColIndex = input.lines.first().lastIndex
-            val startingStates = listOf(
-                points.filter { it.y == 0 }.map { it to Direction.Down },
-                points.filter { it.y == lastRowIndex }.map { it to Direction.Up },
-                points.filter { it.x == 0 }.map { it to Direction.Right },
-                points.filter { it.x == lastColIndex }.map { it to Direction.Left }
-            ).flatten()
+    part2 { input ->
+        val map = input.grid
+        val points = map.keys
+        val lastRowIndex = input.lines.lastIndex
+        val lastColIndex = input.lines.first().lastIndex
+        val startingStates = listOf(
+            points.filter { it.y == 0 }.map { it to Direction.Down },
+            points.filter { it.y == lastRowIndex }.map { it to Direction.Up },
+            points.filter { it.x == 0 }.map { it to Direction.Right },
+            points.filter { it.x == lastColIndex }.map { it to Direction.Left }
+        ).flatten()
 
-            startingStates.maxOf { beam -> countEnergizedTiles(beam, map) }
-        }
-        verify {
-            expect result 7324
-            run test 1 expect 51
-        }
+        startingStates.maxOf { beam -> countEnergizedTiles(beam, map) }
+    }
+    verify {
+        expect result 7324
+        run test 1 expect 51
     }
 }
 

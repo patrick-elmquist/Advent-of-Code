@@ -5,28 +5,26 @@ import day
 // answer #1: 405143
 // answer #2: 3411514667
 
-fun main() {
-    day(n = 9) {
-        part1 { input ->
-            val [playerCount, max] = input.lines.first().split(" ")
-                .let { it[0].toInt() to it[6].toInt() }
+fun main() = day(n = 9) {
+    part1 { input ->
+        val [playerCount, max] = input.lines.first().split(" ")
+            .let { it[0].toInt() to it[6].toInt() }
 
-            lng(playerCount, max)
-        }
-        verify {
-            expect result 405143L
-            run test 1 expect 32L
-        }
+        lng(playerCount, max)
+    }
+    verify {
+        expect result 405143L
+        run test 1 expect 32L
+    }
 
-        part2 { input ->
-            val [playerCount, max] = input.lines.first().split(" ")
-                .let { it[0].toInt() to it[6].toInt() }
+    part2 { input ->
+        val [playerCount, max] = input.lines.first().split(" ")
+            .let { it[0].toInt() to it[6].toInt() }
 
-            lng(playerCount, max * 100)
-        }
-        verify {
-            expect result 3411514667L
-        }
+        lng(playerCount, max * 100)
+    }
+    verify {
+        expect result 3411514667L
     }
 }
 

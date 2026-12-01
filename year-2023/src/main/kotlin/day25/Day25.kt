@@ -7,40 +7,38 @@ import ext.arrayDequeOf
 // answer #1: 550080
 // answer #2: -
 
-fun main() {
-    day(n = 25) {
-        part1 { input ->
-            val graph = parseGraph(input)
+fun main() = day(n = 25) {
+    part1 { input ->
+        val graph = parseGraph(input)
 
-            val sortedEdges = countOccurrences(graph)
-                .entries
-                .sortedByDescending { [_, count] -> count }
-                .map { [edge, _] -> edge }
+        val sortedEdges = countOccurrences(graph)
+            .entries
+            .sortedByDescending { [_, count] -> count }
+            .map { [edge, _] -> edge }
 
-            for (i in sortedEdges.indices) {
-                for (j in i + 1..sortedEdges.lastIndex) {
-                    for (k in j + 1..sortedEdges.lastIndex) {
-                        val severedGraph = graph.cutEdges(sortedEdges[i], sortedEdges[j], sortedEdges[k])
-                        val size = countSubGraphSize(severedGraph, start = graph.keys.first())
-                        // assumes graph can at most be split in two
-                        if (size < graph.size) {
-                            return@part1 size * (graph.size - size)
-                        }
+        for (i in sortedEdges.indices) {
+            for (j in i + 1..sortedEdges.lastIndex) {
+                for (k in j + 1..sortedEdges.lastIndex) {
+                    val severedGraph = graph.cutEdges(sortedEdges[i], sortedEdges[j], sortedEdges[k])
+                    val size = countSubGraphSize(severedGraph, start = graph.keys.first())
+                    // assumes graph can at most be split in two
+                    if (size < graph.size) {
+                        return@part1 size * (graph.size - size)
                     }
                 }
             }
         }
-        verify {
-            expect result 550080
-            run test 1 expect 54
-        }
+    }
+    verify {
+        expect result 550080
+        run test 1 expect 54
+    }
 
-        part2 {
-            // noop
-        }
-        verify {
-            expect result Unit
-        }
+    part2 {
+        // noop
+    }
+    verify {
+        expect result Unit
     }
 }
 

@@ -7,28 +7,26 @@ import day.Input
 // answer #1: 115304
 // answer #2: 275
 
-fun main() {
-    day(n = 3) {
-        part1 { input ->
-            val [fabric, _] = mapOutClaims(input)
-            fabric.count { it.value.size > 1 }
-        }
-        verify {
-            expect result 115304
-            run test 1 expect 4
-        }
+fun main() = day(n = 3) {
+    part1 { input ->
+        val [fabric, _] = mapOutClaims(input)
+        fabric.count { it.value.size > 1 }
+    }
+    verify {
+        expect result 115304
+        run test 1 expect 4
+    }
 
-        part2 { input ->
-            val [fabric, claims] = mapOutClaims(input)
+    part2 { input ->
+        val [fabric, claims] = mapOutClaims(input)
 
-            claims.firstNotNullOf { [name, squares] ->
-                name.takeIf { squares.all { s -> fabric[s]?.size == 1 } }
-            }
+        claims.firstNotNullOf { [name, squares] ->
+            name.takeIf { squares.all { s -> fabric[s]?.size == 1 } }
         }
-        verify {
-            expect result 275
-            run test 1 expect 3
-        }
+    }
+    verify {
+        expect result 275
+        run test 1 expect 3
     }
 }
 

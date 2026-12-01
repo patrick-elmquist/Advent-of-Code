@@ -8,27 +8,25 @@ import geometry.Vec2i
 // answer #1: 58550
 // answer #2: 47452118468566
 
-fun main() {
-    day(n = 18) {
-        part1 { input ->
-            parseLines(input)
-                .map { [dir, len, _] -> dir to len.toInt() }
-                .calculateArea()
-        }
-        verify {
-            expect result 58550L
-            run test 1 expect 62L
-        }
+fun main() = day(n = 18) {
+    part1 { input ->
+        parseLines(input)
+            .map { [dir, len, _] -> dir to len.toInt() }
+            .calculateArea()
+    }
+    verify {
+        expect result 58550L
+        run test 1 expect 62L
+    }
 
-        part2 { input ->
-            parseLines(input)
-                .map { [_, _, hex] -> hex.takeLast(1) to hex.take(5).hexToInt() }
-                .calculateArea()
-        }
-        verify {
-            expect result 47452118468566L
-            run test 1 expect 952408144115L
-        }
+    part2 { input ->
+        parseLines(input)
+            .map { [_, _, hex] -> hex.takeLast(1) to hex.take(5).hexToInt() }
+            .calculateArea()
+    }
+    verify {
+        expect result 47452118468566L
+        run test 1 expect 952408144115L
     }
 }
 

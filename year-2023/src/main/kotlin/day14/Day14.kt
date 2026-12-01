@@ -7,46 +7,44 @@ import day.grid
 // answer #1: 108813
 // answer #2: 104533
 
-fun main() {
-    day(n = 14) {
-        part1 { input ->
-            val map = input.grid.toMutableMap()
-            val height = input.lines.size
-            map.tilt(direction = Direction.North)
-            calculateValue(map, height)
-        }
-        verify {
-            expect result 108813
-            run test 1 expect 136
-        }
+fun main() = day(n = 14) {
+    part1 { input ->
+        val map = input.grid.toMutableMap()
+        val height = input.lines.size
+        map.tilt(direction = Direction.North)
+        calculateValue(map, height)
+    }
+    verify {
+        expect result 108813
+        run test 1 expect 136
+    }
 
-        part2 { input ->
-            val map = input.grid.toMutableMap()
-            val height = input.lines.size
-            val seenStates = mutableListOf<Pair<Int, Int>>()
-            val n = 1_000_000_000
-            val cycle = listOf(Direction.North, Direction.West, Direction.South, Direction.East)
-            repeat(n) {
-                cycle.forEach { direction -> map.tilt(direction = direction) }
+    part2 { input ->
+        val map = input.grid.toMutableMap()
+        val height = input.lines.size
+        val seenStates = mutableListOf<Pair<Int, Int>>()
+        val n = 1_000_000_000
+        val cycle = listOf(Direction.North, Direction.West, Direction.South, Direction.East)
+        repeat(n) {
+            cycle.forEach { direction -> map.tilt(direction = direction) }
 
-                val result = calculateValue(map, height)
-                val key = map.hashCode() to result
-                if (key in seenStates) {
-                    seenStates.add(key)
-                    val loop = findRepeating(seenStates)
-                    if (loop.isNotEmpty()) {
-                        val left = n - 1 - (it + 1)
-                        return@part2 loop[left % loop.size].second
-                    }
-                } else {
-                    seenStates.add(key)
+            val result = calculateValue(map, height)
+            val key = map.hashCode() to result
+            if (key in seenStates) {
+                seenStates.add(key)
+                val loop = findRepeating(seenStates)
+                if (loop.isNotEmpty()) {
+                    val left = n - 1 - (it + 1)
+                    return@part2 loop[left % loop.size].second
                 }
+            } else {
+                seenStates.add(key)
             }
         }
-        verify {
-            expect result 104533
-            run test 1 expect 64
-        }
+    }
+    verify {
+        expect result 104533
+        run test 1 expect 64
     }
 }
 

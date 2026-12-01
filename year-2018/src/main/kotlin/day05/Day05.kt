@@ -5,30 +5,28 @@ import day
 // answer #1: 11546
 // answer #2: 5124
 
-fun main() {
-    day(n = 5) {
-        part1 { input ->
-            val polymer = input.lines.first()
-            val combinations = generateCombinations()
-            findReducedPolymerLength(polymer, combinations)
-        }
-        verify {
-            expect result 11546
-            run test 1 expect 10
-        }
+fun main() = day(n = 5) {
+    part1 { input ->
+        val polymer = input.lines.first()
+        val combinations = generateCombinations()
+        findReducedPolymerLength(polymer, combinations)
+    }
+    verify {
+        expect result 11546
+        run test 1 expect 10
+    }
 
-        part2 { input ->
-            val polymer = input.lines.first()
-            val combinations = generateCombinations()
-            ('a'..'z').minOf { c ->
-                val p = polymer.replace("$c", "").replace(c.uppercase(), "")
-                findReducedPolymerLength(p, combinations)
-            }
+    part2 { input ->
+        val polymer = input.lines.first()
+        val combinations = generateCombinations()
+        ('a'..'z').minOf { c ->
+            val p = polymer.replace("$c", "").replace(c.uppercase(), "")
+            findReducedPolymerLength(p, combinations)
         }
-        verify {
-            expect result 5124
-            run test 1 expect 4
-        }
+    }
+    verify {
+        expect result 5124
+        run test 1 expect 4
     }
 }
 

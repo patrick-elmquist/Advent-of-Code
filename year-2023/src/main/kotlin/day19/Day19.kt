@@ -7,73 +7,71 @@ import ext.sliceByBlankLine
 // answer #1: 391132
 // answer #2: 128163929109524
 
-fun main() {
-    day(n = 19) {
-        part1 { input ->
-            val sections = input.lines.sliceByBlankLine()
-            val steps = sections.first().associate { line ->
+fun main() = day(n = 19) {
+    part1 { input ->
+        val sections = input.lines.sliceByBlankLine()
+        val steps = sections.first().associate { line ->
+            val name = line.takeWhile { it != '{' }
+            val checks = line.removePrefix(name).drop(1).dropLast(1).split(",")
+            name to checks
+        }
+        parseParts(sections.last())
+            .filter { part -> runSteps(part, steps) }
+            .sumOf { (x, m, a, s) -> x + m + a + s }
+    }
+    verify {
+        expect result 391132
+        run test 1 expect 19114
+    }
+
+    part2 { input ->
+        val steps = input.lines.sliceByBlankLine().first().let { steps ->
+            steps.associate { line ->
                 val name = line.takeWhile { it != '{' }
                 val checks = line.removePrefix(name).drop(1).dropLast(1).split(",")
                 name to checks
             }
-            parseParts(sections.last())
-                .filter { part -> runSteps(part, steps) }
-                .sumOf { (x, m, a, s) -> x + m + a + s }
-        }
-        verify {
-            expect result 391132
-            run test 1 expect 19114
         }
 
-        part2 { input ->
-            val steps = input.lines.sliceByBlankLine().first().let { steps ->
-                steps.associate { line ->
-                    val name = line.takeWhile { it != '{' }
-                    val checks = line.removePrefix(name).drop(1).dropLast(1).split(",")
-                    name to checks
-                }
+        val acceptedRanges = mutableListOf<PartRange>()
+        val queue = arrayDequeOf("in" to PartRange())
+
+        while (queue.isNotEmpty()) {
+            val [name, range] = queue.removeFirst()
+
+            if (name == "R") continue
+            if (name == "A") {
+                acceptedRanges += range
+                continue
             }
 
-            val acceptedRanges = mutableListOf<PartRange>()
-            val queue = arrayDequeOf("in" to PartRange())
-
-            while (queue.isNotEmpty()) {
-                val [name, range] = queue.removeFirst()
-
-                if (name == "R") continue
-                if (name == "A") {
-                    acceptedRanges += range
-                    continue
-                }
-
-                val step = steps.getValue(name)
-                var remaining = range
-                step.forEach { check ->
-                    val simpleCheck = parseCheck(check)
-                    if (simpleCheck == null) {
-                        queue += check to remaining
+            val step = steps.getValue(name)
+            var remaining = range
+            step.forEach { check ->
+                val simpleCheck = parseCheck(check)
+                if (simpleCheck == null) {
+                    queue += check to remaining
+                } else {
+                    val (field, symbol, n, outcome) = simpleCheck
+                    val category = remaining.getValue(field)
+                    if (symbol == '<') {
+                        val mutate = remaining.copyWithField(field, category.first..<n)
+                        remaining = remaining.copyWithField(field, n..category.last)
+                        queue += outcome to mutate
                     } else {
-                        val (field, symbol, n, outcome) = simpleCheck
-                        val category = remaining.getValue(field)
-                        if (symbol == '<') {
-                            val mutate = remaining.copyWithField(field, category.first..<n)
-                            remaining = remaining.copyWithField(field, n..category.last)
-                            queue += outcome to mutate
-                        } else {
-                            val mutate = remaining.copyWithField(field, n + 1..category.last)
-                            remaining = remaining.copyWithField(field, category.first..n)
-                            queue += outcome to mutate
-                        }
+                        val mutate = remaining.copyWithField(field, n + 1..category.last)
+                        remaining = remaining.copyWithField(field, category.first..n)
+                        queue += outcome to mutate
                     }
                 }
             }
+        }
 
-            acceptedRanges.sumOf { (x, m, a, s) -> x.len() * m.len() * a.len() * s.len() }
-        }
-        verify {
-            expect result 128163929109524L
-            run test 1 expect 167409079868000L
-        }
+        acceptedRanges.sumOf { (x, m, a, s) -> x.len() * m.len() * a.len() * s.len() }
+    }
+    verify {
+        expect result 128163929109524L
+        run test 1 expect 167409079868000L
     }
 }
 

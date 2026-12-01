@@ -15,23 +15,21 @@ private const val TWO_PAIR = 2
 private const val ONE_PAIR = 1
 private const val HIGH_CARD = 0
 
-fun main() {
-    day(n = 7) {
-        part1 { input ->
-            calculateWinnings(input.lines, useJokers = false)
-        }
-        verify {
-            expect result 251121738L
-            run test 1 expect 6440L
-        }
+fun main() = day(n = 7) {
+    part1 { input ->
+        calculateWinnings(input.lines, useJokers = false)
+    }
+    verify {
+        expect result 251121738L
+        run test 1 expect 6440L
+    }
 
-        part2 { input ->
-            calculateWinnings(input.lines, useJokers = true)
-        }
-        verify {
-            expect result 251421071L
-            run test 1 expect 5905L
-        }
+    part2 { input ->
+        calculateWinnings(input.lines, useJokers = true)
+    }
+    verify {
+        expect result 251421071L
+        run test 1 expect 5905L
     }
 }
 
