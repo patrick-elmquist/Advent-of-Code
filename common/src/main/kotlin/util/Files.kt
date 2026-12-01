@@ -18,6 +18,14 @@ object Files {
 
     fun testFile(challenge: Challenge, n: Int, root: String? = null): File =
         File("${root ?: DEFAULT_ROOT}${resolvePath(challenge)}/${resolveTestFile(challenge, n)}")
+            .also { file ->
+                // Test files are read while the day is being declared, before
+                // the input is fetched. Scaffold only on a day's first run.
+                if (!inputFile(challenge, root).exists()) {
+                    file.parentFile.mkdirs()
+                    file.createNewFile()
+                }
+            }
 
     fun isNonEmpty(file: File): Boolean =
         file.exists() && file.isFile && file.length() > 0L

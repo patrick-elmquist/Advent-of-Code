@@ -19,11 +19,7 @@ object Network {
 
     suspend fun fetchInputFile(challenge: Challenge): Result<File> {
         val inputFile = Files.inputFile(challenge)
-        if (!inputFile.exists()) {
-            // First run of a day, scaffold the files to paste examples into
-            inputFile.parentFile.mkdirs()
-            Files.testFile(challenge, 1).createNewFile()
-        }
+        inputFile.parentFile.mkdirs()
         if (Files.isNonEmpty(inputFile)) {
             return Result.success(inputFile)
         } else {
