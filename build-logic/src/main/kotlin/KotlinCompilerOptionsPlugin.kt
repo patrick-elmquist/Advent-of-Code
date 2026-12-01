@@ -9,7 +9,7 @@ class KotlinCompilerOptionsPlugin : Plugin<Project> {
         target.pluginManager.apply("org.jetbrains.kotlin.jvm")
         target.repositories.mavenCentral()
         target.extensions.configure(KotlinJvmProjectExtension::class.java) {
-            jvmToolchain(25)
+            jvmToolchain(21)
         }
 
         target.tasks.withType(KotlinJvmCompile::class.java).configureEach {

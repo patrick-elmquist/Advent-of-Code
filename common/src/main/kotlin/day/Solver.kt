@@ -143,7 +143,7 @@ private fun printTestPass(test: Test, answer: Answer) {
 }
 
 private fun printTestFail(test: Test, answer: Answer) {
-    out("[FAIL] Input:${test.input.lines}")
+    out("[${Emoji.FAIL} FAIL] Input:${test.input.lines}")
     out("  Expected: ${test.expected}")
     out("    Actual: ${answer.output}")
 }
@@ -154,3 +154,10 @@ private data class Answer(
     val output: Any?,
     val time: Duration
 )
+
+private object Emoji {
+    const val STAR = "⭐️"
+    const val UNKNOWN = "❔"
+    const val DID_NOT_RUN = "🚫"
+    const val FAIL = "❌"
+}
