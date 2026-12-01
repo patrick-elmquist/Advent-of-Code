@@ -29,7 +29,7 @@ fun solve(
     impl = ImplementationBlock(challenge, impl)
 )
 
-private fun solve(
+internal fun solve(
     challenge: Challenge,
     impl: Implementation,
 ) = runBlocking {

@@ -4,4 +4,6 @@ plugins {
 
 dependencies {
     implementation(libs.kotlinx.coroutines)
+
+    testImplementation(kotlin("test"))
 }
