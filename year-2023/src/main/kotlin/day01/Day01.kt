@@ -6,7 +6,7 @@ import day.day
 // answer #2: 53221
 
 fun main() = day(n = 1) {
-    solvePart1 { input ->
+    part1 { input ->
         input.lines.sumOf { line ->
             line.mapNotNull(Char::digitToIntOrNull).let { it.first() * 10 + it.last() }
         }
@@ -16,7 +16,7 @@ fun main() = day(n = 1) {
         run test 1 expect 142
     }
 
-    solvePart2 { input ->
+    part2 { input ->
         val numberMap = listOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
             .flatMapIndexed { i, number -> listOf((i + 1).toString() to i + 1, number to i + 1) }
             .toMap()

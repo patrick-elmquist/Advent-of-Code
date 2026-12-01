@@ -27,11 +27,11 @@ class ImplementationBlock(
         block(this)
     }
 
-    fun solvePart1(block: (Input) -> Any?) {
+    fun part1(block: (Input) -> Any?) {
         algorithm1 = block
     }
 
-    fun solvePart2(block: (Input) -> Any?) {
+    fun part2(block: (Input) -> Any?) {
         algorithm2 = block
     }
 
