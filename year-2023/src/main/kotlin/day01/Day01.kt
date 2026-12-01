@@ -1,6 +1,6 @@
 package day01
 
-import day.day
+import day
 
 // answer #1: 55834
 // answer #2: 53221
