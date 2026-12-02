@@ -53,6 +53,7 @@ class ConfigBuilder(private val challenge: Challenge) {
     val expect: ConfigBuilder get() = this
 
     var ignore: Boolean = false
+    var ignoreTests: Boolean = false
     var breakAfterTest: Boolean = false
     private var expectedResult: Any? = null
 
@@ -81,6 +82,7 @@ class ConfigBuilder(private val challenge: Challenge) {
         expected = expectedResult,
         tests = tests.toList(),
         ignore = ignore,
+        ignoreTests = ignoreTests,
         breakAfterTest = breakAfterTest
     )
 }

@@ -75,8 +75,14 @@ private fun verifyAndRunPart(n: Int, part: Part, input: Input): String {
         return Emoji.DID_NOT_RUN
     }
 
-    if (config.tests.isNotEmpty()) out("Verifying Part #$n")
-    val testResults = config.tests.map { test ->
+    val tests = if (config.ignoreTests) {
+        out("[DISABLED] Verifying Part #$n")
+        emptyList()
+    } else {
+        config.tests
+    }
+    if (tests.isNotEmpty()) out("Verifying Part #$n")
+    val testResults = tests.map { test ->
         algorithm.runTimedWithInput(test.input).fold(
             onSuccess = { answer ->
                 if (answer.output == test.expected) {

@@ -1,11 +1,24 @@
 # Advent of Code 🎄🌟🎅
 Solutions for Advent of Code written in Kotlin.
 
+## Events
+- [2015](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2015) ⭐️50
+- [2018](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2018) In progress
+- [2023](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2023) ⭐️50
+- [2025](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2025) ⭐️50
+- [2026](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2026) In progress
+
+## Setup
 For input downloads, set `session` in `local.properties` in the project
 directory or in `~/.gradle/local.properties`. The first nonempty file takes
 precedence.
 
-- [2015](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2015) ⭐️50
-- [2018](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2018) In progress
-- [2023](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2023) ⭐️50
-- [2026](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2026) In progress
+
+## Test
+To run the tests for all modules:
+
+```sh
+./gradlew test --rerun
+```
+
+To run a single year, use e.g. `./gradlew :year-2015:test`.

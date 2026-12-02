@@ -9,6 +9,7 @@ data class Config(
     val expected: Any? = null,
     val tests: List<Test> = emptyList(),
     val ignore: Boolean = false,
+    val ignoreTests: Boolean = false,
     val breakAfterTest: Boolean = false,
 )
 
