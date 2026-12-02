@@ -6,6 +6,24 @@ fun Int.isBitSet(index: Int): Boolean = (this shr index) and 1 != 0
 
 fun Int.getBit(index: Int): Int = if (isBitSet(index)) 1 else 0
 
+operator fun Int.set(index: Int, bit: Int): Int {
+    check(index >= 0 && index < Int.SIZE_BITS)
+    return when (bit) {
+        0 -> this and (1 shl index).inv()
+        1 -> this or (1 shl index)
+        else -> error("can only set values 0 and 1")
+    }
+}
+
+operator fun Long.set(index: Int, bit: Int): Long {
+    check(index >= 0 && index < Long.SIZE_BITS)
+    return when (bit) {
+        0 -> this and (1L shl index).inv()
+        1 -> this or (1L shl index)
+        else -> error("can only set values 0 and 1")
+    }
+}
+
 fun Int.pow(n: Int): Int = this.toFloat().pow(n).toInt()
 fun Long.pow(n: Int): Long = this.toFloat().pow(n).toLong()
 

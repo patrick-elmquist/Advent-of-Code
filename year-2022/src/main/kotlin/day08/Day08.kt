@@ -1,8 +1,6 @@
 package day08
 
 import day
-import ext.Matrix
-import ext.MutableMatrix
 import kotlin.math.max
 
 // answer #1: 1818
@@ -47,6 +45,9 @@ fun main() = day(n = 8) {
         run test 1 expect 8
     }
 }
+
+private typealias Matrix<T> = List<List<T>>
+private typealias MutableMatrix<T> = List<MutableList<T>>
 
 private fun MutableMatrix<Int>.calculateVerticalCover(grid: Matrix<Int>) {
     for (x in grid.indices) {

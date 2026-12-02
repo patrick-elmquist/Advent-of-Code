@@ -58,8 +58,6 @@ fun Iterable<String>.sparseGrid(ignore: Set<Char>): Map<Vec2i, Char> =
         }
     }
 
-fun Map<Vec2i, Char>.ignoreWhitespace() = filterValues { it != ' ' }
-
 fun Map<Vec2i, Char>.flipKeyValue() = map { it.value to it.key }.toMap()
 
 fun gridOf(vararg strings: String, trimWhiteSpace: Boolean = false): Map<Vec2i, Char> {
@@ -70,12 +68,6 @@ fun gridOf(vararg strings: String, trimWhiteSpace: Boolean = false): Map<Vec2i, 
         grid
     }
 }
-
-fun <T> List<String>.mapWithRegex(
-    regex: Regex,
-    transform: (MatchResult.Destructured) -> T,
-): List<T> =
-    this@mapWithRegex.map { line -> transform(regex.find(line)!!.destructured) }
 
 fun List<String>.sliceByBlankLine() =
     sliceBy(excludeMatch = true) { _, line -> line.isEmpty() }

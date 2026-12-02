@@ -25,6 +25,7 @@ class KotlinCompilerOptionsPlugin : Plugin<Project> {
                 freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
                 freeCompilerArgs.add("-opt-in=kotlin.ExperimentalStdlibApi")
                 freeCompilerArgs.add("-Xname-based-destructuring=only-syntax")
+                freeCompilerArgs.add("-Xcontext-sensitive-resolution")
             }
         }
 
