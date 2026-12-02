@@ -12,10 +12,13 @@ fun main() = day(n = 14) {
     }
     verify {
         expect result 220019L
+        run test 1 expect 13312L
+        run test 2 expect 180697L
+        run test 3 expect 2210736L
     }
 
     part2 { input ->
-        val ore = 1000000000000L
+        val ore = 1_000_000_000_000L
         val reactionTree = parseReactionTree(input.lines)
         val storage = mutableMapOf<String, Long>()
 
@@ -30,6 +33,9 @@ fun main() = day(n = 14) {
     verify {
         // TODO improve, this takes a reeeeally long time to run
         expect result 5650230L
+        run test 1 expect 82892753L
+        run test 2 expect 5586022L
+        run test 3 expect 460664L
     }
 }
 
