@@ -3,7 +3,7 @@ Solutions for Advent of Code written in Kotlin.
 
 ## Events
 - [2015](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2015) ⭐️ 50
-- [2017](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2017) ⭐️50
+- [2017](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2017) ⭐️ 50
 - [2018](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2018) In progress ⏳
 - [2021](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2021) ⭐️ 50
 - [2022](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2022) ⭐️ 50
