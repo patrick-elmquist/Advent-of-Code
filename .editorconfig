@@ -18,4 +18,5 @@ ij_kotlin_allow_trailing_comma_on_call_site = true
 ij_kotlin_imports_layout = *, java.**, javax.**, kotlin.**, ^
 
 [*.{md,txt}]
-trim_trailing_whitespace=false
+insert_final_newline = false
+trim_trailing_whitespace = false
