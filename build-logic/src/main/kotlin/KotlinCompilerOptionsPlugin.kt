@@ -30,6 +30,7 @@ class KotlinCompilerOptionsPlugin : Plugin<Project> {
 
         target.tasks.withType(Test::class.java).configureEach {
             useJUnitPlatform()
+            maxHeapSize = "4g"
             workingDir = target.projectDir.parentFile
         }
     }
