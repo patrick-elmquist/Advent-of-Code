@@ -102,6 +102,7 @@ fun Collection<Vec2i>.minMax(block: (Vec2i) -> Int): IntRange {
     return min..max
 }
 
+fun IntRange.permutations() = toList().permutations()
 fun <T> List<T>.permutations(): List<List<T>> {
     return if (this.size == 1) listOf(this)
     else this.flatMap { i -> (this - i).permutations().map { listOf(i) + it } }

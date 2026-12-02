@@ -35,6 +35,12 @@ fun leastCommonMultiple(a: Long, b: Long): Long {
     return a * b / greatestCommonDivisor(a, b)
 }
 
+fun leastCommonMultiple(first: Int, second: Int, vararg rest: Int): Int =
+    rest.fold(leastCommonMultiple(first, second), ::leastCommonMultiple)
+
+fun leastCommonMultiple(first: Long, second: Long, vararg rest: Long): Long =
+    rest.fold(leastCommonMultiple(first, second), ::leastCommonMultiple)
+
 tailrec fun greatestCommonDivisor(a: Int, b: Int): Int {
     return if (b == 0) a
     else greatestCommonDivisor(b, a % b)
