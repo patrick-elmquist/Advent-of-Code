@@ -34,12 +34,12 @@ fun main() = day(n = 2) {
     }
 }
 
-private fun countSteps(instructions: String, pattern: String): Int {
+private fun countSteps(program: String, waypoints: String): Int {
     var index = 0
-    return instructions.sumOf { char ->
-        val target = pattern.indexOf(char)
-        // landing on the same char should cost a full lap
-        val steps = (target - index - 1).mod(pattern.length) + 1
+    return program.sumOf { color ->
+        val target = waypoints.indexOf(color)
+        // landing on the same color should cost a full lap
+        val steps = (target - index - 1).mod(waypoints.length) + 1
         index = target
         steps
     }
