@@ -8,6 +8,7 @@ out/
 .idea/*
 !.idea/.gitignore
 !.idea/codeStyles/
+!.idea/dictionaries/
 !.idea/fileTemplates/
 !.idea/file.template.settings.xml
 !.idea/Advent of Code Day.kt*

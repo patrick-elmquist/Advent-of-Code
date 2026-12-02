@@ -7,6 +7,7 @@ plugins {
 }
 rootProject.name = "Advent-of-Code"
 include("common")
+include("year-2015")
 include("year-2018")
 include("year-2023")
 include("year-2026")
