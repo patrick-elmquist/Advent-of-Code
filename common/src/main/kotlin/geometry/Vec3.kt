@@ -25,6 +25,19 @@ data class Vec3i(val x: Int, val y: Int, val z: Int) : Comparable<Vec3i> {
         return sqrt(x.toFloat() + y.toFloat() + z.toFloat())
     }
 
+    fun neighbors(
+        diagonal: Boolean = false,
+        includeSelf: Boolean = false,
+    ) = sequence {
+        for (dz in -1..1) for (dy in -1..1) for (dx in -1..1) {
+            val steps = listOf(dx, dy, dz).count { it != 0 }
+            when {
+                steps == 0 -> if (includeSelf) yield(this@Vec3i)
+                steps == 1 || diagonal -> yield(Vec3i(x + dx, y + dy, z + dz))
+            }
+        }
+    }
+
     companion object {
         val Zero = Vec3i(0, 0, 0)
         val Origin = Zero
@@ -55,8 +68,17 @@ data class Vec3l(val x: Long, val y: Long, val z: Long) : Comparable<Vec3l> {
         return sqrt(x.toFloat() + y.toFloat() + z.toFloat())
     }
 
-    fun distanceToD(other: Vec3l): Long {
-        return x.absoluteValue + y.absoluteValue + z.absoluteValue
+    fun neighbors(
+        diagonal: Boolean = false,
+        includeSelf: Boolean = false,
+    ) = sequence {
+        for (dz in -1..1) for (dy in -1..1) for (dx in -1..1) {
+            val steps = listOf(dx, dy, dz).count { it != 0 }
+            when {
+                steps == 0 -> if (includeSelf) yield(this@Vec3l)
+                steps == 1 || diagonal -> yield(Vec3l(x + dx, y + dy, z + dz))
+            }
+        }
     }
 
     companion object {

@@ -10,4 +10,5 @@ dependencies {
     implementation(libs.z3.turnkey)
 
     testImplementation(kotlin("test"))
+    testImplementation(libs.strikt.core)
 }

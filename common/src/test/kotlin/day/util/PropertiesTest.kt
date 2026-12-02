@@ -1,10 +1,11 @@
 package day.util
 
 import org.junit.jupiter.api.io.TempDir
+import strikt.api.expectThat
+import strikt.assertions.isEqualTo
+import strikt.assertions.isNull
 import java.io.File
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class PropertiesTest {
     @TempDir
@@ -15,7 +16,9 @@ class PropertiesTest {
         val project = file("project.properties", "session=project")
         file(".gradle/local.properties", "session=home")
 
-        assertEquals("project", Properties.getProperty(Properties.Key.Session, project, directory))
+        expectThat(
+            Properties.getProperty(Properties.Key.Session, project, directory),
+        ).isEqualTo("project")
     }
 
     @Test
@@ -24,8 +27,12 @@ class PropertiesTest {
         val empty = file("empty.properties", "")
         file(".gradle/local.properties", "session=home")
 
-        assertEquals("home", Properties.getProperty(Properties.Key.Session, missing, directory))
-        assertEquals("home", Properties.getProperty(Properties.Key.Session, empty, directory))
+        expectThat(
+            Properties.getProperty(Properties.Key.Session, missing, directory),
+        ).isEqualTo("home")
+        expectThat(
+            Properties.getProperty(Properties.Key.Session, empty, directory),
+        ).isEqualTo("home")
     }
 
     @Test
@@ -33,7 +40,9 @@ class PropertiesTest {
         val project = file("project.properties", "another=value")
         file(".gradle/local.properties", "session=home")
 
-        assertNull(Properties.getProperty(Properties.Key.Session, project, directory))
+        expectThat(
+            Properties.getProperty(Properties.Key.Session, project, directory),
+        ).isNull()
     }
 
     @Test
@@ -41,7 +50,9 @@ class PropertiesTest {
         val missing = File(directory, "missing.properties")
         file(".gradle/local.properties", "")
 
-        assertNull(Properties.getProperty(Properties.Key.Session, missing, directory))
+        expectThat(
+            Properties.getProperty(Properties.Key.Session, missing, directory),
+        ).isNull()
     }
 
     private fun file(name: String, contents: String): File =

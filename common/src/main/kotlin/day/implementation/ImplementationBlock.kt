@@ -12,16 +12,24 @@ class ImplementationBlock(
     block: ImplementationBlock.() -> Unit,
  ) : Implementation {
     private lateinit var algorithm1: Algorithm
-    private lateinit var config1: Config
+    private var config1: Config? = null
 
     private lateinit var algorithm2: Algorithm
-    private lateinit var config2: Config
+    private var config2: Config? = null
+    private var lastPart = 0
 
     override val parts: List<Part>
-        get() = listOf(Part(algorithm1, config1), Part(algorithm2, config2))
+        get() = listOfNotNull(
+            Part(algorithm1, config1 ?: Config()),
+            if (::algorithm2.isInitialized) {
+                Part(algorithm2, config2 ?: Config())
+            } else {
+                null
+            },
+        )
 
     override val hasTests: Boolean
-        get() = config1.tests.isNotEmpty() || config2.tests.isNotEmpty()
+        get() = parts.any { it.config.tests.isNotEmpty() }
 
     init {
         block(this)
@@ -29,20 +37,27 @@ class ImplementationBlock(
 
     fun part1(block: (Input) -> Any?) {
         algorithm1 = block
+        lastPart = 1
     }
 
     fun part2(block: (Input) -> Any?) {
+        require(::algorithm1.isInitialized)
         algorithm2 = block
+        lastPart = 2
     }
 
     fun verify(block: ConfigBuilder.() -> Unit) {
-        val builder = ConfigBuilder(challenge).apply(block)
-        require(::algorithm1.isInitialized)
-        if (::config1.isInitialized) {
-            require(::algorithm2.isInitialized && !::config2.isInitialized)
-            config2 = builder.build()
-        } else {
-            config1 = builder.build()
+        val config = ConfigBuilder(challenge).apply(block).build()
+        when (lastPart) {
+            1 -> {
+                require(config1 == null)
+                config1 = config
+            }
+            2 -> {
+                require(config2 == null)
+                config2 = config
+            }
+            else -> error("verify must follow part1 or part2")
         }
     }
 }

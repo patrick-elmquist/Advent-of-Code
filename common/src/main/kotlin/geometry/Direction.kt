@@ -29,25 +29,10 @@ val Direction.isVertical
     get() = this == Direction.Up || this == Direction.Down
 
 val Direction.opposite
-    get() = when (this) {
-        Direction.Left -> Direction.Right
-        Direction.Up -> Direction.Down
-        Direction.Right -> Direction.Left
-        Direction.Down -> Direction.Up
-    }
+    get() = Direction.entries[(ordinal + 2).mod(Direction.entries.size)]
 
 val Direction.nextCW: Direction
-    get() = when (this) {
-        Direction.Left -> Direction.Up
-        Direction.Up -> Direction.Right
-        Direction.Right -> Direction.Down
-        Direction.Down -> Direction.Left
-    }
+    get() = Direction.entries[(ordinal + 1).mod(Direction.entries.size)]
 
 val Direction.nextCCW: Direction
-    get() = when (this) {
-        Direction.Left -> Direction.Down
-        Direction.Up -> Direction.Left
-        Direction.Right -> Direction.Up
-        Direction.Down -> Direction.Right
-    }
+    get() = Direction.entries[(ordinal - 1).mod(Direction.entries.size)]
