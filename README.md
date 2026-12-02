@@ -8,7 +8,7 @@ Solutions for Advent of Code written in Kotlin.
 - [2022](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2022) ⭐️ 50
 - [2023](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2023) ⭐️ 50
 - [2024](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2024) ⭐️ 50
-- [2025](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2025) ⭐️ 50
+- [2025](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2025) ⭐️ 24
 - [2026](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2026) In progress ⏳
 
 ## Setup
