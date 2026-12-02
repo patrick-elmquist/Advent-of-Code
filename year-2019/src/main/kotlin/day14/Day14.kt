@@ -28,7 +28,7 @@ fun main() = day(n = 14) {
         fuel - 1
     }
     verify {
-        // note: takes a reeeeally long time to run
+        // TODO improve, this takes a reeeeally long time to run
         expect result 5650230L
     }
 }
