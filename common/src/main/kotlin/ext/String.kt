@@ -1,4 +1,4 @@
-package common.util
+package ext
 
 /**
  * Used for getting all rotations and flips geometry.of a ext.grid like:
@@ -21,3 +21,4 @@ fun String.allOrientations(): Set<String> {
         .toSet()
 }
 
+fun String.permutations() = this.toList().permutations().map { it.joinToString("") }

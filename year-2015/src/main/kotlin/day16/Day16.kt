@@ -1,6 +1,6 @@
 package day16
 
-import common.util.match
+import ext.match
 import day
 import day.Input
 

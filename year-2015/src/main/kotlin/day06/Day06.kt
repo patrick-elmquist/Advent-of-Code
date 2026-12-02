@@ -1,6 +1,6 @@
 package day06
 
-import common.util.match
+import ext.match
 import day
 
 // answer #1: 543903

@@ -1,4 +1,4 @@
-package common.util
+package ext
 
 fun Regex.match(string: String): MatchResult.Destructured =
     matchOrThrow(string).destructured

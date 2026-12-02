@@ -44,6 +44,8 @@ object Solutions {
      * declare their solution as a top-level property.
      */
     fun declare(challenge: Challenge, className: String): Solution? {
+        // Variants of a day share a challenge, so drop any previous one
+        registered.remove(challenge)
         declareOnly.set(true)
         try {
             val type = runCatching { Class.forName(className) }.getOrNull()

@@ -110,37 +110,7 @@ fun Collection<Vec2i>.minMax(block: (Vec2i) -> Int): IntRange {
     return min..max
 }
 
-fun <K, V> unsafeMapOf(vararg pairs: Pair<K, V>): UnsafeMap<K, V> =
-    UnsafeMap<K, V>(pairs.toMap().toMutableMap()).apply { putAll(pairs) }
-
-fun <K, V> Map<K, V>.asUnsafe() = unsafeMapOfAll(this)
-
-fun <K, V> unsafeMapOfAll(map: Map<K, V>): UnsafeMap<K, V> =
-    UnsafeMap<K, V>(map.toMutableMap()).apply { putAll(map) }
-
-fun <K, V> unsafeMapOfAll(list: List<Pair<K, V>>): UnsafeMap<K, V> =
-    UnsafeMap<K, V>(list.toMap().toMutableMap()).apply { putAll(map) }
-
-
-fun <K, V> defaultingMapOf(vararg pairs: Pair<K, V>, default: (K) -> V): UnsafeMap<K, V> =
-    UnsafeMap<K, V>(pairs.toMap().toMutableMap(), default = default).apply { putAll(pairs) }
-
-data class UnsafeMap<K, V>(
-    val map: MutableMap<K, V>,
-    val default: ((K) -> V)? = null,
-) : MutableMap<K, V> by map {
-    override fun get(key: K): V =
-        if (default == null) {
-            map.getValue(key)
-        } else {
-            val defaultFn = default
-            map.getOrElse(key) { defaultFn(key) }
-        }
-}
-
 fun <T> List<T>.permutations(): List<List<T>> {
     return if (this.size == 1) listOf(this)
     else this.flatMap { i -> (this - i).permutations().map { listOf(i) + it } }
 }
-
-fun String.permutations() = this.toList().permutations().map { it.joinToString("") }
