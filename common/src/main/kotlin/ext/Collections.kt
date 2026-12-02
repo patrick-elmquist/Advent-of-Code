@@ -16,13 +16,13 @@ operator fun <T> List<T>.component6(): T {
 fun <T> arrayDequeOf(vararg values: T): ArrayDeque<T> =
     ArrayDeque<T>().apply { addAll(values) }
 
-fun <T> priorityQueueOf(values: Collection<T>, comparator: Comparator<T>): PriorityQueue<T> {
+fun <T: Any> priorityQueueOf(values: Collection<T>, comparator: Comparator<T>): PriorityQueue<T> {
     val queue = PriorityQueue<T>(comparator)
     queue.addAll(values)
     return queue
 }
 
-fun <T> priorityQueueOf(comparator: Comparator<T>, vararg values: T): PriorityQueue<T> {
+fun <T: Any> priorityQueueOf(comparator: Comparator<T>, vararg values: T): PriorityQueue<T> {
     val queue = PriorityQueue<T>(comparator)
     queue.addAll(values)
     return queue
@@ -87,7 +87,7 @@ fun List<String>.sliceBy(
     .filter { i -> breakCondition(i, get(i)) }
     .drop(if (excludeMatch) 0 else 1)
     .plus(size)
-    .fold(mutableListOf<List<String>>() to 0) { (list, start), end ->
+    .fold(mutableListOf<List<String>>() to 0) { [list, start], end ->
         list.add(subList(start, end))
         if (excludeMatch) {
             list to end + 1
@@ -114,3 +114,10 @@ fun <T> List<T>.permutations(): List<List<T>> {
     return if (this.size == 1) listOf(this)
     else this.flatMap { i -> (this - i).permutations().map { listOf(i) + it } }
 }
+
+fun <T> T.repeat(n: Int, block: (T) -> T): T =
+    repeat(n, this, block)
+
+fun <T> repeat(n: Int, initial: T, block: (T) -> T): T =
+    (0 until n).fold(initial) { acc, _ -> block(acc) }
+

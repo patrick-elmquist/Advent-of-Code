@@ -15,7 +15,7 @@ class Year2024Test {
 
         // Alternative solutions live in files named like Day03_2.kt
         val variants = listOf("" to "") + (2..9).map { "_$it" to " ($it)" }
-        variants.mapNotNull { (fileSuffix, nameSuffix) ->
+        variants.mapNotNull { [fileSuffix, nameSuffix] ->
             val className = "day%02d.Day%02d%sKt".format(n, n, fileSuffix)
             val solution = Solutions.declare(challenge, className)
                 ?: return@mapNotNull null
