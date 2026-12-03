@@ -1,4 +1,6 @@
 # Advent of Code 🎄🌟🎅
+[![Tests](https://github.com/patrick-elmquist/Advent-of-Code/actions/workflows/test.yml/badge.svg)](https://github.com/patrick-elmquist/Advent-of-Code/actions/workflows/test.yml)
+
 Solutions for Advent of Code written in Kotlin.
 
 ## Events
