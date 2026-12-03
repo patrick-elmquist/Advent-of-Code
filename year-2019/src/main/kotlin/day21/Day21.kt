@@ -17,7 +17,7 @@ fun main() = day(n = 21) {
                 NOT T J
                 AND D J
                 WALK
-            """.trimIndent().map(Char::toLong).toLongArray() + 10
+            """.trimIndent().map { it.code.toLong() }.toLongArray() + 10
         IntCode(program).apply { run(*instructions) }.output
     }
     verify {
@@ -38,7 +38,7 @@ fun main() = day(n = 21) {
                 OR H T
                 AND T J
                 RUN
-            """.trimIndent().map(Char::toLong).toLongArray() + 10
+            """.trimIndent().map { it.code.toLong() }.toLongArray() + 10
         IntCode(program).apply { run(*instructions) }.output
     }
     verify {

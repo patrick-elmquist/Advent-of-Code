@@ -60,7 +60,7 @@ fun main() = day(n = 15) {
         run test 1 expect Unit
     }
 
-    part2 { input ->
+    part2 {
 
     }
     verify {
@@ -89,7 +89,6 @@ private data class Character(
         map: Map<Vec2i, Char>,
     ): Pair<Character, Vec2i>? {
         val enemy = if (type == 'G') 'E' else 'G'
-        val enemies = characters.filter { it.type == enemy }
         val c = characters.associateBy { it.pos }
 
         val distances = mutableMapOf<Vec2i, Int>()

@@ -22,7 +22,6 @@ fun main() = day(n = 23) {
             pickUp.forEach { cups.remove(it) }
 
             val destination = cups.findDestination(c, min, max)
-            cups[destination]
             cups.addAll(destination + 1, pickUp)
 
             offset = current - cups.indexOf(c)

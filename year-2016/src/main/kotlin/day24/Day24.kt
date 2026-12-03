@@ -52,7 +52,7 @@ private fun pathsToPointsOfInterest(
     val seen = mutableMapOf<Vec2i, Int>()
 
     while (queue.isNotEmpty()) {
-        val (pos, steps) = queue.poll()
+        val [pos, steps] = queue.poll()
 
         val seenValue = seen[pos]
         if (seenValue != null && steps > seenValue) {

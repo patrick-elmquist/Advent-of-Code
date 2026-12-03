@@ -28,4 +28,4 @@ fun main() = day(n = 1) {
 private fun calculateCaptcha(line: String, offset: Int): Int =
     line.indices
         .map { i -> line[i] to line[(i + offset) % line.length] }
-        .sumOf { (a, b) -> if (a == b) a.digitToInt() else 0 }
+        .sumOf { [a, b] -> if (a == b) a.digitToInt() else 0 }

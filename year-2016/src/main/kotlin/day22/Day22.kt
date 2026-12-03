@@ -1,7 +1,6 @@
 package day22
 
 import day
-import geometry.Vec2i
 
 // answer #1: 967
 // answer #2:

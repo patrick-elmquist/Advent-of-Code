@@ -61,7 +61,7 @@ fun Vec2i(x: String, y: String) =
     Vec2i(x.toInt(), y.toInt())
 
 fun Vec2i(match: MatchResult.Destructured) =
-    match.let { (x, y) -> Vec2i(x.toInt(), y.toInt()) }
+    match.let { [x, y] -> Vec2i(x.toInt(), y.toInt()) }
 
 operator fun Vec2i.plus(dir: Direction) = this + dir.point
 operator fun Vec2i.minus(dir: Direction) = this - dir.point

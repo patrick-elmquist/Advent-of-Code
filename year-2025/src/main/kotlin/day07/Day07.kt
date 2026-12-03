@@ -71,7 +71,7 @@ private fun countTimelinesRecursively(
 }
 
 private fun List<Vec2i>.findSplitterBelow(splitter: Vec2i, offset: Int): Vec2i? =
-    firstOrNull { it.x == splitter.x + offset && it.y > splitter.y }
+    firstOrNull { (x, y) -> x == splitter.x + offset && y > splitter.y }
 
 private fun parseSplitters(input: Input): List<Vec2i> =
     input.grid

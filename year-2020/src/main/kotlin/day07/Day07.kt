@@ -43,7 +43,7 @@ private fun List<String>.toBagGraph() =
             val color = line.getColor()
             val bag = bags.getOrPut(color) { mutableMapOf() }
             line.getBags().forEach { [otherColor, count] ->
-                bags.getOrPut(otherColor) { mutableMapOf() }
+                bags.putIfAbsent(otherColor, mutableMapOf())
                 bag[otherColor] = count
             }
             return@fold bags

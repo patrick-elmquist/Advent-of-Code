@@ -96,9 +96,9 @@ private fun buildDependencies(input: Input): Pair<MutableMap<Char, MutableSet<Ch
     input.lines.forEach { line ->
         val [a, b] = line.split(" ").let { it[1].first() to it[7].first() }
         needs.getOrPut(b) { mutableSetOf() } += a
-        needs.getOrPut(a) { mutableSetOf() }
+        needs.putIfAbsent(a, mutableSetOf())
         unlocks.getOrPut(a) { mutableSetOf() } += b
-        unlocks.getOrPut(b) { mutableSetOf() }
+        unlocks.putIfAbsent(b, mutableSetOf())
     }
     return Pair(unlocks, needs)
 }

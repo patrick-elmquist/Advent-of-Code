@@ -10,7 +10,7 @@ import util.toMatrix
 // Answer #2: 1996
 
 private val keySet = 'a'..'z'
-private val robotSet = "@1234"
+private const val robotSet = "@1234"
 private val keysAndDoorsSet = keySet + ('A'..'Z')
 
 fun main() = day(n = 18) {

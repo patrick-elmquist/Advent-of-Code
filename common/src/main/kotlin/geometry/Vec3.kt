@@ -1,6 +1,5 @@
 package geometry
 
-import kotlin.math.absoluteValue
 import kotlin.math.sqrt
 
 data class Vec3i(val x: Int, val y: Int, val z: Int) : Comparable<Vec3i> {

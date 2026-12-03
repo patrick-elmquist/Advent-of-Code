@@ -59,10 +59,10 @@ private data class Stacks(val stacks: List<List<Char>>) {
 }
 
 private fun Input.parseInstructions(): List<Instruction> =
-    lines.sliceByBlankLine().let { (_, bottom) ->
+    lines.sliceByBlankLine().let { [_, bottom] ->
         val pattern = """move (\d+) from (\d+) to (\d+)""".toRegex()
         bottom.map { instruction ->
-            val (c, f, t) = pattern.matchEntire(instruction)?.destructured
+            val [c, f, t] = pattern.matchEntire(instruction)?.destructured
                 ?: error("regex failed to match content for $instruction")
             Instruction(c.toInt(), f.toInt() - 1, t.toInt() - 1)
         }
@@ -76,8 +76,8 @@ private fun Input.parseStacks(): Stacks =
         top.dropLast(1)
             .reversed()
             .flatMap { line -> indices.map { index -> index to line.getOrNull(index) } }
-            .filter { (_, c) -> c != null && c != ' ' }
-            .forEach { (i, c) -> initialStacks[i / INPUT_OFFSET].add(c!!) }
+            .filter { [_, c] -> c != null && c != ' ' }
+            .forEach { [i, c] -> initialStacks[i / INPUT_OFFSET].add(c!!) }
         return Stacks(initialStacks)
     }
 

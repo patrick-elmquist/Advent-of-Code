@@ -38,10 +38,11 @@ private fun List<String>.groupByCommandAndOutput() =
 
 private fun createFileTree(lines: List<String>): Content.Dir {
     val root = Content.Dir(name = "/", parent = null)
+    var currentDir = root
     lines.groupByCommandAndOutput()
         .drop(1)
-        .fold(root) { currentDir, block ->
-            Command.from(block).executeIn(currentDir)
+        .forEach { block ->
+            currentDir = Command.from(block).executeIn(currentDir)
         }
     return root
 }

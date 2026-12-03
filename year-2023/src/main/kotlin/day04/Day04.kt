@@ -21,8 +21,8 @@ fun main() = day(n = 4) {
     part2 { input ->
         parseWinningNumbers(input)
             .withIndex()
-            .filter { (_, winners) -> winners.isNotEmpty() }
-            .fold(IntArray(input.lines.size) { 1 }) { counts, (index, winners) ->
+            .filter { [_, winners] -> winners.isNotEmpty() }
+            .fold(IntArray(input.lines.size) { 1 }) { counts, [index, winners] ->
                 (index + 1..index + winners.size).forEach { i ->
                     if (i in counts.indices) {
                         counts[i] += counts[index]
@@ -40,7 +40,7 @@ fun main() = day(n = 4) {
 private val regex = """\s+""".toRegex()
 private fun parseWinningNumbers(input: Input): List<Set<Int>> =
     input.lines.map { line ->
-        val (winning, has) = line
+        val [winning, has] = line
             .split(":")[1].split("|")
             .map { it.trim().split(regex).map(String::toInt).toSet() }
         has.intersect(winning)

@@ -138,8 +138,8 @@ private fun verifyAndRunPart(n: Int, part: Part, input: Input): String {
 
 private fun Algorithm.runTimedWithInput(input: Input): Result<Answer> =
     try {
-        val (result, duration) = measureTimedValue { invoke(input) }
-        success(Answer(result, duration))
+        val (value, duration) = measureTimedValue { invoke(input) }
+        success(Answer(value, duration))
     } catch (e: Throwable) {
         failure(e)
     }
