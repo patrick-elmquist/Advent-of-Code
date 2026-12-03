@@ -11,6 +11,7 @@ data class Config(
     val ignore: Boolean = false,
     val ignoreTests: Boolean = false,
     val breakAfterTest: Boolean = false,
+    val slow: Boolean = false,
 )
 
 data class Test(

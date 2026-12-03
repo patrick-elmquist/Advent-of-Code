@@ -70,6 +70,9 @@ class ConfigBuilder(private val challenge: Challenge) {
     var ignore: Boolean = false
     var ignoreTests: Boolean = false
     var breakAfterTest: Boolean = false
+
+    /** Still runs from main, but is excluded from the JUnit checks. */
+    var skipInJunit: Boolean = false
     private var expectedResult: Any? = null
 
     private val tests = mutableListOf<Test>()
@@ -98,6 +101,7 @@ class ConfigBuilder(private val challenge: Challenge) {
         tests = tests.toList(),
         ignore = ignore,
         ignoreTests = ignoreTests,
-        breakAfterTest = breakAfterTest
+        breakAfterTest = breakAfterTest,
+        slow = skipInJunit,
     )
 }

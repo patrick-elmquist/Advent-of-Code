@@ -32,6 +32,7 @@ fun main() = day(n = 14) {
     }
     verify {
         // TODO improve, this takes a reeeeally long time to run
+        skipInJunit = true
         expect result 5650230L
         run test 1 expect 82892753L
         run test 2 expect 5586022L
