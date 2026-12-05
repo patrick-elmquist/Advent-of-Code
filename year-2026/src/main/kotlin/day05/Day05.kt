@@ -53,38 +53,36 @@ private fun parseButtons(input: Input): List<String> =
     input.lines.first().split(" ")
         .map { it.removeSurrounding("[", "]") } + listOf("noop")
 
-private fun pressButton(
-    display: String,
-    button: String,
-): String = when {
-    button == "bksp" ->
-        if (display.length == 1) "0" else display.dropLast(1)
+private fun pressButton(display: String, button: String): String =
+    when {
+        button == "bksp" ->
+            if (display.length == 1) "0" else display.dropLast(1)
 
-    button == "oct" ->
-        display.toInt().toString(8)
+        button == "oct" ->
+            display.toInt().toString(8)
 
-    button.toIntOrNull() != null ->
-        when {
-            display == "0" -> button
-            else -> display + button
+        button.toIntOrNull() != null ->
+            when {
+                display == "0" -> button
+                else -> display + button
+            }
+
+        button.startsWith("*") -> {
+            val value = button.drop(1).toInt()
+            val displayValue = display.toInt()
+            (value * displayValue).toString()
         }
 
-    button.startsWith("*") -> {
-        val value = button.drop(1).toInt()
-        val displayValue = display.toInt()
-        (value * displayValue).toString()
-    }
+        button.startsWith("/") -> {
+            val value = button.drop(1).toInt()
+            val displayValue = display.toInt()
+            (displayValue / value).toString()
+        }
 
-    button.startsWith("/") -> {
-        val value = button.drop(1).toInt()
-        val displayValue = display.toInt()
-        (displayValue / value).toString()
-    }
+        "->" in button -> {
+            val [a, b] = button.split("->")
+            display.replace(a, b)
+        }
 
-    "->" in button -> {
-        val [a, b] = button.split("->")
-        display.replace(a, b)
+        else -> display
     }
-
-    else -> display
-}
