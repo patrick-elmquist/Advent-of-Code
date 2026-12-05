@@ -4,6 +4,7 @@ import day
 import day.grid
 import ext.arrayDequeOf
 import geometry.Vec2i
+import kotlin.collections.filterValues
 
 // answer #1: 261855
 // answer #2: 59568
@@ -18,7 +19,7 @@ fun main() = day(n = 15) {
             .associateWith { 200 }
             .toMutableMap()
 
-        val rounds = simulate(map, hp, ap = 3)
+        val rounds = simulate(map, hp, elfAttackPower = 3)
         hp.values.sum() * rounds
     }
     verify {
@@ -31,23 +32,26 @@ fun main() = day(n = 15) {
 
     part2 { input ->
         val map = parseGrid(input.grid).toMutableMap()
-        val hp = map.values.filter { it != '.' }
+        val characterHp = map.values.filter { it != '.' }
             .associateWith { 200 }
             .toMutableMap()
 
-        var ap = 4
+        var elfAttackPower = 4
         var output: Int
+        val elvesBefore = characterHp.keys.count { it in elves }
         while (true) {
-            val map1 = map.toMutableMap()
-            val hp1 = hp.toMutableMap()
-            val eBefore = hp1.keys.count { it in elves }
-            val rounds = simulate(map1, hp1, ap)
-            val eAfter = hp1.keys.count { it in elves }
-            if (eBefore == eAfter) {
-                output = hp1.values.sum() * rounds
+            val hp = characterHp.toMutableMap()
+            val rounds = simulate(
+                map = map.toMutableMap(),
+                hp = hp,
+                elfAttackPower = elfAttackPower,
+            )
+            val elvesAfter = hp.keys.count { it in elves }
+            if (elvesBefore == elvesAfter) {
+                output = hp.values.sum() * rounds
                 break
             }
-            ap++
+            elfAttackPower++
         }
         output
     }
@@ -64,14 +68,8 @@ private fun parseGrid(grid: Map<Vec2i, Char>): Map<Vec2i, Char> {
         .filterValues { it !in setOf('#', ' ') }
         .mapValues { [_, value] ->
             when (value) {
-                'G' -> {
-                    goblins.toList()[goblinCount++]
-                }
-
-                'E' -> {
-                    elves.toList()[elfCount++]
-                }
-
+                'G' -> goblins.toList()[goblinCount++]
+                'E' -> elves.toList()[elfCount++]
                 else -> value
             }
         }
@@ -80,95 +78,30 @@ private fun parseGrid(grid: Map<Vec2i, Char>): Map<Vec2i, Char> {
 private fun simulate(
     map: MutableMap<Vec2i, Char>,
     hp: MutableMap<Char, Int>,
-    ap: Int,
+    elfAttackPower: Int,
 ): Int {
     var rounds = 0
     loop@ while (true) {
-        val characters = map.filter { it.value != '.' }.entries.sortedBy { it.key }
+        val characters = map.filter { it.value != '.' }
+            .entries.sortedBy { it.key }
 
         characters.forEachIndexed { index, [position, name] ->
             if ((hp[name] ?: 0) <= 0) return@forEachIndexed
             val enemyType = if (name in goblins) elves else goblins
-            val inRange = map
-                .filterValues { it in enemyType }
-                .mapValues { it.value to it.key.neighbors().filter { map[it] == '.' }.toList() }
-
-
-            var target = position.neighbors()
-                .mapNotNull { n ->
-                    when (val name = map[n]) {
-                        null -> null
-                        in enemyType -> Triple(name, n, hp.getValue(name))
-                        else -> null
-                    }
-                }
-                .sortedWith { [_, lPos, lHp], [_, rPos, rHp] ->
-                    lHp.compareTo(rHp)
-                        .takeIf { it != 0 }
-                        ?: lPos.compareTo(rPos)
-                }
-                .firstOrNull()
-
-            if (target == null) {
-                val candidates = filterReachablePoints(
-                    position,
-                    inRange.flatMap { it.value.second }.toSet(),
-                    map,
-                )
-
-                if (candidates.isNotEmpty()) {
-                    val nearest = candidates.minWith(
-                        compareBy({ it.value.minOf { path -> path.size } }, { it.key }),
-                    )
-                    val minLen = nearest.value.minOf { it.size }
-                    val step = nearest.value
-                        .filter { it.size == minLen }
-                        .minByOrNull { it.first() }
-
-                    val newPos = if (step != null) {
-                        map[position] = '.'
-                        val pos = step.first()
-                        map[pos] = name
-                        pos
-                    } else {
-                        position
-                    }
-
-                    target = newPos.neighbors()
-                        .mapNotNull { n ->
-                            when (val name = map[n]) {
-                                null -> null
-                                in enemyType -> Triple(name, n, hp.getValue(name))
-                                else -> null
-                            }
-                        }
-                        .sortedWith { [_, lPos, lHp], [_, rPos, rHp] ->
-                            lHp.compareTo(rHp)
-                                .takeIf { it != 0 }
-                                ?: lPos.compareTo(rPos)
-                        }
-                        .firstOrNull()
-                }
+            val attackPower = if (enemyType == goblins) {
+                elfAttackPower
+            } else {
+                3
             }
+            val target = map.findTarget(position, hp)
+                ?: map.move(position, name, hp)
 
             if (target != null) {
-                val attackPower = if (enemyType == goblins) {
-                    ap
-                } else {
-                    3
-                }
-                if (target.third - attackPower <= 0) {
-                    hp.remove(target.first)
-                    map[target.second] = '.'
-                } else {
-                    hp[target.first] = target.third - attackPower
-                }
+                map.attack(target, attackPower, hp)
             }
 
             if (map.filterValues { it in enemyType }.isEmpty()) {
-                if (index == characters.lastIndex) {
-                    rounds++
-                }
+                if (index == characters.lastIndex) rounds++
                 break@loop
             }
         }
@@ -178,17 +111,84 @@ private fun simulate(
     return rounds
 }
 
+private fun MutableMap<Vec2i, Char>.attack(
+    target: Triple<Char, Vec2i, Int>,
+    attackPower: Int,
+    hp: MutableMap<Char, Int>,
+) {
+    val [name, position, targetHp] = target
+    val updatedHp = targetHp - attackPower
+    if (updatedHp <= 0) {
+        hp.remove(name)
+        this[position] = '.'
+    } else {
+        hp[name] = updatedHp
+    }
+}
 
-private fun filterReachablePoints(
+private fun MutableMap<Vec2i, Char>.move(
+    position: Vec2i,
+    name: Char,
+    hp: MutableMap<Char, Int>,
+): Triple<Char, Vec2i, Int>? {
+    val enemyType = getEnemyType(position)
+    val inRange = this
+        .filterValues { it in enemyType }
+        .mapValues { it.value to it.key.neighbors().filter { this[it] == '.' }.toList() }
+
+    val candidates = filterReachablePoints(
+        position,
+        inRange.flatMap { it.value.second }.toSet(),
+    )
+    if (candidates.isEmpty()) return null
+
+    val nearest = candidates.minWith(
+        compareBy({ it.value.minOf { path -> path.size } }, { it.key }),
+    )
+    val minLen = nearest.value.minOf { it.size }
+    val step = nearest.value
+        .filter { it.size == minLen }
+        .minByOrNull { it.first() }
+
+    return ifOrNull(step != null) {
+        val newPosition = step.first()
+        this[position] = '.'
+        this[newPosition] = name
+        findTarget(newPosition, hp)
+    }
+}
+
+private fun MutableMap<Vec2i, Char>.findTarget(
+    position: Vec2i,
+    hp: MutableMap<Char, Int>,
+): Triple<Char, Vec2i, Int>? {
+    val enemyType = getEnemyType(position)
+    return position.neighbors()
+        .mapNotNull { n ->
+            when (val name = this[n]) {
+                null -> null
+                in enemyType -> Triple(name, n, hp.getValue(name))
+                else -> null
+            }
+        }
+        .sortedWith { [_, lPos, lHp], [_, rPos, rHp] ->
+            lHp.compareTo(rHp)
+                .takeIf { it != 0 }
+                ?: lPos.compareTo(rPos)
+        }
+        .firstOrNull()
+}
+
+private fun MutableMap<Vec2i, Char>.getEnemyType(position: Vec2i): CharRange =
+    if (getValue(position) in goblins) elves else goblins
+
+private fun Map<Vec2i, Char>.filterReachablePoints(
     start: Vec2i,
     points: Set<Vec2i>,
-    map: Map<Vec2i, Char>,
 ): Map<Vec2i, List<List<Vec2i>>> {
-    val copy = map.mapValues { [key, value] ->
+    val plainMap = mapValues { [_, value] ->
         when {
-            key == start -> 'S'
-            key in points -> '?'
-            value == '.' -> value
+            value == '.' -> '.'
             else -> '#'
         }
     }
@@ -199,7 +199,7 @@ private fun filterReachablePoints(
     while (queue.isNotEmpty()) {
         val [p, path] = queue.removeFirst()
 
-        if (path.size >= distances.getOrDefault(p, Int.MAX_VALUE)) continue
+        if (path.size >= (distances[p] ?: Int.MAX_VALUE)) continue
         distances[p] = path.size
 
         if (p in points) {
@@ -209,12 +209,12 @@ private fun filterReachablePoints(
 
         p.neighbors()
             .filter {
-                val v = copy[it]
+                val v = plainMap[it]
                 v != null && v != '#'
             }
             .forEach { n ->
-                val steps = path.size + 1
-                if (steps < (distances.getOrDefault(n, Int.MAX_VALUE))) {
+                val distance = distances[n] ?: Int.MAX_VALUE
+                if (path.size + 1 < distance) {
                     queue += (n to path + p)
                 }
             }
