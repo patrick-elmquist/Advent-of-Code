@@ -75,52 +75,29 @@ fun main() = day(n = 15) {
                         .nextInOrder(position)
 
                     if (target == null) {
-                        out(inRange)
-                        val candidates = filterReachablePoints(
+                        val step = nextStep(
                             position,
                             inRange.flatMap { it.value.second }.toSet(),
                             map,
                         )
-
-                        out("Reachable")
-                        candidates.forEach { i, lists ->
-                            out(i, lists)
+                        val newPos = if (step != null) {
+                            map[position] = '.'
+                            map[step] = name
+                            step
+                        } else {
+                            position
                         }
 
-                        out("Shortest")
-                        if (candidates.isNotEmpty()) {
-                            val minLen = candidates.minOf { it.value.minOf { it.size } }
-                            val sortedBy = candidates
-                                .flatMap { [point, paths] -> paths }
-                                .filter { it.size == minLen }
-                                .sortedBy { it.first() }
-                                .map { it.first() }
-                            val step = sortedBy
-                                .nextInOrder(position)
-                            out("step", step)
-
-                            val newPos = if (step != null) {
-                                out("moving from $position -> ${step}")
-                                map[position] = '.'
-                                val pos = step
-                                map[pos] = name
-                                pos
-                            } else {
-                                position
-                            }
-
-                            target = newPos.neighbors()
-                                .mapNotNull { n ->
-                                    when (val name = map[n]) {
-                                        null -> null
-                                        in enemyType -> Triple(name, n, hp.getValue(name))
-                                        else -> null
-                                    }
+                        target = newPos.neighbors()
+                            .mapNotNull { n ->
+                                when (val enemy = map[n]) {
+                                    null -> null
+                                    in enemyType -> Triple(enemy, n, hp.getValue(enemy))
+                                    else -> null
                                 }
-                                .toList()
-                                .also { out("candidates: $it") }
-                                .nextInOrder(newPos)
-                        }
+                            }
+                            .toList()
+                            .nextInOrder(newPos)
                     }
 
                     if (target != null) {
@@ -160,7 +137,7 @@ fun main() = day(n = 15) {
         run test 1 expect 27730
         run test 2 expect 36334
         run test 3 expect 39514
-//        run test 6 expect 18740
+        run test 6 expect 18740
 //        run test 4 expect -1
     }
 
@@ -176,50 +153,38 @@ fun main() = day(n = 15) {
 }
 
 
-private fun filterReachablePoints(
-    start: Vec2i,
-    points: Set<Vec2i>,
-    map: Map<Vec2i, Char>,
-): Map<Vec2i, List<List<Vec2i>>> {
-    val copy = map.mapValues { [key, value] ->
-        when {
-            key == start -> 'S'
-//            value in elves || value in goblins -> '#'
-            key in points -> '?'
-            value == '.' -> value
-            else -> '#'
-        }
-    }
-//    printMap(copy)
-    val found = mutableMapOf<Vec2i, MutableList<List<Vec2i>>>()
-    val queue = arrayDequeOf(start to listOf<Vec2i>())
-    val distances = mutableMapOf<Vec2i, Int>()
-
+private fun distancesFrom(start: Vec2i, map: Map<Vec2i, Char>): Map<Vec2i, Int> {
+    val dist = mutableMapOf(start to 0)
+    val queue = arrayDequeOf(start)
     while (queue.isNotEmpty()) {
-        val [p, path] = queue.removeFirst()
-
-//        println("$p -> $path")
-        if (path.size >= distances.getOrDefault(p, Int.MAX_VALUE)) continue
-        distances[p] = path.size
-
-        if (p in points) {
-            found.getOrPut(p) { mutableListOf() }.add(path + p)
-            continue
-        }
-
+        val p = queue.removeFirst()
         p.neighbors()
-            .filter {
-                val v = copy[it]
-                v != null && v != '#'
-            }
-            .forEach { n ->
-                val steps = path.size + 1
-                if (steps < (distances.getOrDefault(n, Int.MAX_VALUE))) {
-                    queue += (n to path + p)
-                }
+            .filter { map[it] == '.' && it !in dist }
+            .forEach {
+                dist[it] = dist.getValue(p) + 1
+                queue += it
             }
     }
-    return found.mapValues { it.value.map { it.drop(1) } }
+    return dist
+}
+
+private fun nextStep(
+    position: Vec2i,
+    targets: Set<Vec2i>,
+    map: Map<Vec2i, Char>,
+): Vec2i? {
+    val fromMe = distancesFrom(position, map)
+    // nearest target square, ties broken by reading order
+    val chosen = targets
+        .filter { it in fromMe }
+        .minWithOrNull(compareBy({ fromMe.getValue(it) }, { it }))
+        ?: return null
+
+    // first step: neighbor closest to the chosen square, ties by reading order
+    val fromTarget = distancesFrom(chosen, map)
+    return position.neighbors()
+        .filter { it in fromTarget }
+        .minWithOrNull(compareBy({ fromTarget.getValue(it) }, { it }))
 }
 
 private fun printMap(
@@ -248,6 +213,3 @@ fun List<Triple<Char, Vec2i, Int>>.nextInOrder(
     return filter { order.compare(it, currentEntry) > 0 }.minWithOrNull(order)
         ?: minWithOrNull(order)
 }
-
-private fun List<Vec2i>.nextInOrder(current: Vec2i): Vec2i? =
-    filter { it > current }.minOrNull() ?: minOrNull()
