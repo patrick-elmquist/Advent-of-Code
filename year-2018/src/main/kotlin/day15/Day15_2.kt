@@ -3,7 +3,6 @@ package day15
 import day
 import day.bounds
 import day.grid
-import day15.nextInOrder
 import ext.arrayDequeOf
 import geometry.Vec2i
 import util.out
@@ -53,70 +52,102 @@ fun main() = day(n = 15) {
 
             characters.forEachIndexed { index, [position, name] ->
                 out("CHAR: $name:$position")
+                if ((hp[name] ?: 0) <= 0) return@forEachIndexed
                 val enemyType = if (name in goblins) elves else goblins
+                val inRange = map
+                    .filterValues { it in enemyType }
+                    .mapValues { it.value to it.key.neighbors().filter { map[it] == '.' }.toList() }
 
-                if ((hp[name] ?: 0) > 0) {
-                    val inRange = map
-                        .filterValues { it in enemyType }
-                        .mapValues {
-                            it.value to it.key.neighbors().filter { map[it] == '.' }.toList()
+
+                var target = position.neighbors()
+                    .mapNotNull { n ->
+                        when (val name = map[n]) {
+                            null -> null
+                            in enemyType -> Triple(name, n, hp.getValue(name))
+                            else -> null
                         }
-
-                    var target = position.neighbors()
-                        .mapNotNull { n ->
-                            when (val name = map[n]) {
-                                null -> null
-                                in enemyType -> Triple(name, n, hp.getValue(name))
-                                else -> null
-                            }
+                    }
+                    .sortedWith { lh, rh ->
+                        val result = lh.third.compareTo(rh.third)
+                        if (result == 0) {
+                            lh.second.compareTo(rh.second)
+                        } else {
+                            result
                         }
-                        .toList()
-                        .also { out("candidates: $it") }
-                        .nextInOrder(position)
+                    }
+                    .firstOrNull()
 
-                    if (target == null) {
-                        val step = nextStep(
-                            position,
-                            inRange.flatMap { it.value.second }.toSet(),
-                            map,
+                if (target == null) {
+                    out(inRange)
+                    val candidates = filterReachablePoints(
+                        position,
+                        inRange.flatMap { it.value.second }.toSet(),
+                        map,
+                    )
+
+                    out("Reachable")
+                    candidates.forEach { i, lists ->
+                        out(i, lists)
+                    }
+
+                    out("Shortest")
+                    if (candidates.isNotEmpty()) {
+                        val nearest = candidates.minWith(
+                            compareBy({ it.value.minOf { path -> path.size } }, { it.key })
                         )
+                        val minLen = nearest.value.minOf { it.size }
+                        val step = nearest.value
+                            .filter { it.size == minLen }
+                            .sortedBy { it.first() }
+                            .firstOrNull()
+                        out("step", step)
+
                         val newPos = if (step != null) {
+                            out("moving from $position -> ${step.first()}")
                             map[position] = '.'
-                            map[step] = name
-                            step
+                            val pos = step.first()
+                            map[pos] = name
+                            pos
                         } else {
                             position
                         }
 
                         target = newPos.neighbors()
                             .mapNotNull { n ->
-                                when (val enemy = map[n]) {
+                                when (val name = map[n]) {
                                     null -> null
-                                    in enemyType -> Triple(enemy, n, hp.getValue(enemy))
+                                    in enemyType -> Triple(name, n, hp.getValue(name))
                                     else -> null
                                 }
                             }
-                            .toList()
-                            .nextInOrder(newPos)
+                            .sortedWith { lh, rh ->
+                                val result = lh.third.compareTo(rh.third)
+                                if (result == 0) {
+                                    lh.second.compareTo(rh.second)
+                                } else {
+                                    result
+                                }
+                            }
+                            .firstOrNull()
                     }
+                }
 
-                    if (target != null) {
-                        if (target.third - 3 <= 0) {
-                            hp.remove(target.first)
-                            map[target.second] = '.'
-                        } else {
-                            hp[target.first] = target.third - 3
-                        }
+                if (target != null) {
+                    if (target.third - 3 <= 0) {
+                        hp.remove(target.first)
+                        map[target.second] = '.'
+                    } else {
+                        hp[target.first] = target.third - 3
                     }
+                }
 
-                    if (map.filterValues { it in enemyType }.isEmpty()) {
-                        if (index == characters.lastIndex) {
-                            rounds++
-                        }
-                        printMap(map)
-                        out(hp.entries.joinToString { [ch, i] -> "$ch:$i" })
-                        break@loop
+                if (map.filterValues { it in enemyType }.isEmpty()) {
+                    if (index == characters.lastIndex) {
+                        rounds++
                     }
+                    printMap(map)
+                    out(hp.entries.joinToString { [ch, i] -> "$ch:$i" })
+                    break@loop
                 }
             }
 
@@ -127,13 +158,12 @@ fun main() = day(n = 15) {
             out("")
         }
         val sum = hp.values.sum()
-        out(sum, rounds)
+        println("$sum, $rounds")
         sum * rounds
     }
     verify {
 //        breakAfterTest = true
-        // not 181401, too low
-        expect result null
+        expect result 261855
         run test 1 expect 27730
         run test 2 expect 36334
         run test 3 expect 39514
@@ -153,44 +183,56 @@ fun main() = day(n = 15) {
 }
 
 
-private fun distancesFrom(start: Vec2i, map: Map<Vec2i, Char>): Map<Vec2i, Int> {
-    val dist = mutableMapOf(start to 0)
-    val queue = arrayDequeOf(start)
+private fun filterReachablePoints(
+    start: Vec2i,
+    points: Set<Vec2i>,
+    map: Map<Vec2i, Char>,
+): Map<Vec2i, List<List<Vec2i>>> {
+    val copy = map.mapValues { [key, value] ->
+        when {
+            key == start -> 'S'
+//            value in elves || value in goblins -> '#'
+            key in points -> '?'
+            value == '.' -> value
+            else -> '#'
+        }
+    }
+//    printMap(copy)
+    val found = mutableMapOf<Vec2i, MutableList<List<Vec2i>>>()
+    val queue = arrayDequeOf(start to listOf<Vec2i>())
+    val distances = mutableMapOf<Vec2i, Int>()
+
     while (queue.isNotEmpty()) {
-        val p = queue.removeFirst()
+        val [p, path] = queue.removeFirst()
+
+        if (path.size >= distances.getOrDefault(p, Int.MAX_VALUE)) continue
+        distances[p] = path.size
+
+        if (p in points) {
+            found.getOrPut(p) { mutableListOf() }.add(path + p)
+            continue
+        }
+
         p.neighbors()
-            .filter { map[it] == '.' && it !in dist }
-            .forEach {
-                dist[it] = dist.getValue(p) + 1
-                queue += it
+            .filter {
+                val v = copy[it]
+                v != null && v != '#'
+            }
+            .forEach { n ->
+                val steps = path.size + 1
+                if (steps < (distances.getOrDefault(n, Int.MAX_VALUE))) {
+                    queue += (n to path + p)
+                }
             }
     }
-    return dist
-}
-
-private fun nextStep(
-    position: Vec2i,
-    targets: Set<Vec2i>,
-    map: Map<Vec2i, Char>,
-): Vec2i? {
-    val fromMe = distancesFrom(position, map)
-    // nearest target square, ties broken by reading order
-    val chosen = targets
-        .filter { it in fromMe }
-        .minWithOrNull(compareBy({ fromMe.getValue(it) }, { it }))
-        ?: return null
-
-    // first step: neighbor closest to the chosen square, ties by reading order
-    val fromTarget = distancesFrom(chosen, map)
-    return position.neighbors()
-        .filter { it in fromTarget }
-        .minWithOrNull(compareBy({ fromTarget.getValue(it) }, { it }))
+    return found.mapValues { it.value.map { it.drop(1) } }
 }
 
 private fun printMap(
     map: Map<Vec2i, Char>,
     alt: Map<Vec2i, Char> = mutableMapOf(),
 ) {
+    if (true) return
     println("Lower=Elf, Upper=Goblin")
     for (y in 0..<height) {
         for (x in 0..<width) {
@@ -199,17 +241,4 @@ private fun printMap(
         }
         println()
     }
-}
-
-private val order = compareBy<Triple<Char, Vec2i, Int>>({ it.third }, { it.second })
-
-fun List<Triple<Char, Vec2i, Int>>.nextInOrder(
-    current: Vec2i,
-    currentValue: Int = 0,
-): Triple<Char, Vec2i, Int>? {
-    if (isEmpty()) return null
-    val currentEntry = Triple(' ', current, currentValue)
-
-    return filter { order.compare(it, currentEntry) > 0 }.minWithOrNull(order)
-        ?: minWithOrNull(order)
 }

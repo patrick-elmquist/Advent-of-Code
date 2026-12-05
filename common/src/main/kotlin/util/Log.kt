@@ -6,7 +6,7 @@ import ext.minMax
 import geometry.Vec2i
 
 
-var loggingEnabled = true
+var loggingEnabled = false
 
 /**
  * Abuse the util.not operator fun for quick logging
