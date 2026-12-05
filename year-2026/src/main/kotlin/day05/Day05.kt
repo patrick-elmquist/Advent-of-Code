@@ -10,16 +10,20 @@ import ext.arrayDequeOf
 fun main() = day(n = 5) {
     part1 { input ->
         val buttons = parseButtons(input)
-        val seen = mutableSetOf<String>()
-        for (b1 in buttons) {
-            for (b2 in buttons) {
-                for (b3 in buttons) {
-                    val sequence = listOf(b1, b2, b3)
-                    seen += sequence.fold("0", ::pressButton)
+        val seen = mutableSetOf(0)
+
+        val queue = arrayDequeOf(*buttons.map { Triple(it, 0, 1) }.toTypedArray())
+        while (queue.isNotEmpty()) {
+            val [button, display, taps] = queue.removeFirst()
+
+            val output = pressButton(display, button)
+            if (output != display) {
+                if (seen.add(output) && taps + 1 <= 3) {
+                    queue += buttons.map { Triple(it, output, taps + 1) }
                 }
             }
         }
-        seen.sumOf(String::toInt)
+        seen.sum()
     }
     verify {
         expect result 29224
@@ -28,20 +32,19 @@ fun main() = day(n = 5) {
 
     part2 { input ->
         val buttons = parseButtons(input)
-        val seen = mutableSetOf<String>()
-        val queue = arrayDequeOf(*buttons.map { it to "0" }.toTypedArray())
+        val seen = mutableSetOf(0)
+        val queue = arrayDequeOf(*buttons.map { it to 0 }.toTypedArray())
         while (queue.isNotEmpty()) {
             val [button, display] = queue.removeFirst()
 
             val output = pressButton(display, button)
-            if (output.length <= 4 && output != display) {
-                if (output !in seen) {
+            if (output < 10_000 && output != display) {
+                if (seen.add(output)) {
                     queue += buttons.map { it to output }
                 }
-                seen += output
             }
         }
-        seen.sumOf(String::toInt)
+        seen.sum()
     }
     verify {
         expect result 38184659
@@ -51,38 +54,18 @@ fun main() = day(n = 5) {
 
 private fun parseButtons(input: Input): List<String> =
     input.lines.first().split(" ")
-        .map { it.removeSurrounding("[", "]") } + listOf("noop")
+        .map { it.removeSurrounding("[", "]") }
 
-private fun pressButton(display: String, button: String): String =
+private fun pressButton(display: Int, button: String): Int =
     when {
-        button == "bksp" ->
-            if (display.length == 1) "0" else display.dropLast(1)
-
-        button == "oct" ->
-            display.toInt().toString(8)
-
-        button.toIntOrNull() != null ->
-            when {
-                display == "0" -> button
-                else -> display + button
+        button == "bksp" -> display / 10
+        button == "oct" -> display.toString(8).toInt()
+        button.toIntOrNull() != null -> display * 10 + button.toInt()
+        button.startsWith("*") -> display * button.drop(1).toInt()
+        button.startsWith("/") -> display / button.drop(1).toInt()
+        button.contains("->") ->
+            button.split("->").let { [a, b] ->
+                display.toString().replace(a, b).toInt()
             }
-
-        button.startsWith("*") -> {
-            val value = button.drop(1).toInt()
-            val displayValue = display.toInt()
-            (value * displayValue).toString()
-        }
-
-        button.startsWith("/") -> {
-            val value = button.drop(1).toInt()
-            val displayValue = display.toInt()
-            (displayValue / value).toString()
-        }
-
-        "->" in button -> {
-            val [a, b] = button.split("->")
-            display.replace(a, b)
-        }
-
         else -> display
     }
