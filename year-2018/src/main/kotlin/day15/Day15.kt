@@ -29,12 +29,14 @@ fun main() = day(n = 15) {
             .mapValues { (key, value) ->
                 when (value) {
                     'G' -> {
-                        characters += Character(pos = key, type = value, index = goblins++)
+                        val name: Char = ('A'..'Z').toList()[goblins++]
+                        characters += Character(name = name, pos = key, type = value)
                         '.'
                     }
 
                     'E' -> {
-                        characters += Character(pos = key, type = value, index = elves++)
+                        val name: Char = (1..100).toList()[elves++].digitToChar()
+                        characters += Character(name = name, pos = key, type = value)
                         '.'
                     }
 
@@ -47,6 +49,8 @@ fun main() = day(n = 15) {
 
         var rounds = 0
         loop@ while (true) {
+            val [elves, goblins] = characters.partition { it.type == 'E' }
+
             characters.sortBy { it.pos }
             out("new round:", characters.map { "${it.name}:${it.pos}" })
 
@@ -54,11 +58,9 @@ fun main() = day(n = 15) {
             copy.forEach { character ->
                 if (character.hp > 0) {
                     character.move(map, characters)
-                    val [elves, goblins] = characters.partition { it.type == 'E' }
-                    if (elves.all { it.hp <= 0 } || goblins.all { it.hp <= 0 }) {
-                        rounds++
-                        break@loop
-                    }
+                }
+                if (elves.all { it.hp <= 0 } || goblins.all { it.hp <= 0 }) {
+                    break@loop
                 }
             }
 
@@ -71,7 +73,7 @@ fun main() = day(n = 15) {
         }
 //        rounds++
         val sumOf = characters.sumOf { it.hp.coerceAtLeast(0) }
-        out(rounds, characters.filter { it.hp > 0 }.map { "${it.type}:${it.hp}" }, sumOf)
+        out(rounds, characters.filter { it.hp > 0 }.map { "${it.name}:${it.hp}" }, sumOf)
         rounds * sumOf
     }
     verify {
@@ -80,8 +82,9 @@ fun main() = day(n = 15) {
         expect result null
 //        run test 1 expect 27730
 //        run test 2 expect 36334
-        run test 3 expect 39514
-//        run test 4 expect -1
+//        run test 3 expect 39514
+//        run test 6 expect 18740
+        run test 4 expect -1
     }
 
     part2 {
@@ -100,24 +103,34 @@ private data class Character(
     var pos: Vec2i,
     var hp: Int = 200,
     var ap: Int = 3,
-    val index: Int,
+    val name: Char,
 ) {
-    val name: Char
-        get() = if (type == 'G') {
-            ('A'..'Z').toList()[index]
-        } else {
-            (1..100).toList()[index].digitToChar()
-        }
 
     fun move(map: Map<Vec2i, Char>, characters: List<Character>) {
+        out("MOVING", this.name)
         if (hp <= 0) return
 
         val [target, nextPos] = findTarget(pos, characters, map)
             ?: return run { dbg("no target found") }
         pos = nextPos
         if (target.pos in pos.neighbors()) {
+            val before = target.hp
             target.hp -= this.ap
+            out(
+                "ATTACK",
+                this.name,
+                "attacks",
+                target.name,
+                "for",
+                3,
+                "bringing it from",
+                before,
+                "to",
+                target.hp,
+                if (target.hp <= 0) "DEAD" else "",
+            )
         }
+        out("")
     }
 
     private fun findTarget(
@@ -174,7 +187,9 @@ private data class Character(
                 if (lPath.size == 1 && rPath.size == 1) {
                     lChar.hp.compareTo(rChar.hp)
                 } else {
-                    lPath.last().compareTo(rPath.last())
+                    lPath.dropLast(1).last().compareTo(
+                        rPath.dropLast(1).last()
+                    )
                 }
             } else {
                 distance
