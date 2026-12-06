@@ -2,6 +2,7 @@ package ext
 
 import geometry.Vec2i
 import java.util.PriorityQueue
+import kotlin.math.sqrt
 
 /**
  * Expose the 6th component for a list
@@ -114,3 +115,17 @@ fun <T> T.repeat(n: Int, block: (T) -> T): T =
 fun <T> repeat(n: Int, initial: T, block: (T) -> T): T =
     (0 until n).fold(initial) { acc, _ -> block(acc) }
 
+fun <T> Map<Vec2i, T>.allOrientations(): List<Map<Vec2i, T>> {
+    if (isEmpty()) return listOf(this)
+    val max = sqrt(size.toDouble()).toInt() - 1
+
+    fun rotations(grid: Map<Vec2i, T>): List<Map<Vec2i, T>> = listOf(
+        grid,
+        grid.mapKeys { [p, _] -> Vec2i(max - p.y, p.x) },       // 90°
+        grid.mapKeys { [p, _] -> Vec2i(max - p.x, max - p.y) }, // 180°
+        grid.mapKeys { [p, _] -> Vec2i(p.y, max - p.x) },        // 270°
+    )
+
+    val flipped = mapKeys { [p, _] -> Vec2i(max - p.x, p.y) }
+    return rotations(this) + rotations(flipped)
+}
