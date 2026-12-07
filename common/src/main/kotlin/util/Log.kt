@@ -101,6 +101,13 @@ fun <T> Map<Vec2i, T>.printPadded(
     }
 }
 
+/**
+ * Generate the output needed for rendering a graph in Graphviz
+ * ```
+ *   brew install graphviz
+ *   dot -Tpdf graph.dot -o graph.pdf && open graph.pdf
+ * ```
+ */
 fun exportDirectedDot(edges: List<Pair<String, String>>, outputPath: String = "graph.dot", copyToClipboard: Boolean = true) {
     val edgeSet = edges.toSet()
     val visited = mutableSetOf<Pair<String, String>>()
