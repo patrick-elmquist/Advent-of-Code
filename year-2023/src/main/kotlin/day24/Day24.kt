@@ -2,11 +2,11 @@ package day24
 
 import day
 import geometry.Vec3l
-import util.eq
-import util.minus
-import util.plus
-import util.times
-import util.z3
+import z3.eq
+import z3.minus
+import z3.plus
+import z3.times
+import z3.z3
 
 // answer #1: 14799
 // answer #2: 1007148211789625
@@ -71,9 +71,9 @@ fun main() = day(n = 24) {
                 )
             }
 
-            solve(eqs)
+            val model = solve(eqs)
 
-            eval(x_t + y_t + z_t).toLong()
+            model.evalLong(x_t + y_t + z_t)
         }
     }
     verify {

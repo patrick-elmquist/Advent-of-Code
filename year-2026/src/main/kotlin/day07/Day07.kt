@@ -2,11 +2,11 @@ package day07
 
 import day
 import geometry.Vec2i
-import util.Z3ArithExpr
-import util.eq
-import util.plus
-import util.times
-import util.z3
+import z3.Z3ArithExpr
+import z3.eq
+import z3.plus
+import z3.times
+import z3.z3
 
 // answer #1: 18890,14567
 // answer #2: 10034,12343
@@ -100,8 +100,8 @@ private fun solveWithZ3(lines: List<String>): Vec2i = z3 {
             }
         }
     }
-    solve(equations)
-    Vec2i(eval(x("X")), eval(y("X")))
+    val model = solve(equations)
+    Vec2i(model.eval(x("X")), model.eval(y("X")))
 }
 
 private fun relevantTo(target: String, lines: List<String>): List<String> {
