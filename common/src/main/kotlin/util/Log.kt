@@ -100,3 +100,37 @@ fun <T> Map<Vec2i, T>.printPadded(
         }
     }
 }
+
+fun exportDirectedDot(edges: List<Pair<String, String>>, outputPath: String = "graph.dot", copyToClipboard: Boolean = true) {
+    val edgeSet = edges.toSet()
+    val visited = mutableSetOf<Pair<String, String>>()
+
+    val dot = buildString {
+        appendLine("digraph G {")
+        appendLine("  rankdir=TB;") // Top-to-bottom like Mermaid stateDiagram-v2 (use LR for left-to-right)
+        appendLine("  node [shape=box, style=\"rounded,filled\", fillcolor=\"#eef4ff\", fontname=\"Menlo\", fontsize=10];")
+        appendLine("  edge [color=\"#66666699\", arrowsize=0.7];")
+
+        for ((a, b) in edgeSet) {
+            if ((a to b) in visited) continue
+            if ((b to a) in edgeSet) {
+                appendLine("  \"$a\" -> \"$b\" [dir=both];")
+                visited += (a to b)
+                visited += (b to a)
+            } else {
+                appendLine("  \"$a\" -> \"$b\";")
+                visited += (a to b)
+            }
+        }
+        appendLine("}")
+    }
+
+    out(dot)
+    if (copyToClipboard) {
+        ProcessBuilder("pbcopy").start().apply {
+            outputStream.bufferedWriter().use { it.write(dot) }
+            waitFor()
+            out("copied to clipboard")
+        }
+    }
+}
