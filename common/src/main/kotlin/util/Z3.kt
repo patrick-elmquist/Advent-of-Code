@@ -10,7 +10,8 @@ import com.microsoft.z3.Model
 import com.microsoft.z3.RatNum
 import com.microsoft.z3.Status
 
-// From: https://github.com/madisp/aoc_kotlin/blob/main/lib/src/main/kotlin/utils/z3.kt
+// Based on:
+// https://github.com/madisp/aoc_kotlin/blob/main/lib/src/main/kotlin/utils/z3.kt
 
 interface Z3Expr {
     val ctx: Context
@@ -32,98 +33,81 @@ class Z3BoolExpr(
     val expr: Expr<BoolSort>
 )
 
-operator fun Z3Expr.minus(other: Long): Z3Expr {
-    return Z3ArithExpr(ctx, ctx.mkSub(expr, ctx.mkInt(other)))
-}
+operator fun Z3Expr.minus(other: Long): Z3Expr =
+    Z3ArithExpr(ctx, ctx.mkSub(expr, ctx.mkInt(other)))
 
-operator fun Long.minus(other: Z3Expr): Z3Expr {
-    return Z3ArithExpr(other.ctx, other.ctx.mkSub(other.ctx.mkInt(this), other.expr))
-}
+operator fun Long.minus(other: Z3Expr): Z3Expr =
+    Z3ArithExpr(other.ctx, other.ctx.mkSub(other.ctx.mkInt(this), other.expr))
 
-operator fun Z3Expr.minus(other: Z3Expr): Z3Expr {
-    return Z3ArithExpr(other.ctx, other.ctx.mkSub(expr, other.expr))
-}
+operator fun Z3Expr.minus(other: Z3Expr): Z3Expr =
+    Z3ArithExpr(other.ctx, other.ctx.mkSub(expr, other.expr))
 
-operator fun Z3Expr.plus(other: Long): Z3Expr {
-    return Z3ArithExpr(ctx, ctx.mkAdd(expr, ctx.mkInt(other)))
-}
+operator fun Z3Expr.plus(other: Long): Z3Expr =
+    Z3ArithExpr(ctx, ctx.mkAdd(expr, ctx.mkInt(other)))
 
-operator fun Long.plus(other: Z3Expr): Z3Expr {
-    return Z3ArithExpr(other.ctx, other.ctx.mkAdd(other.ctx.mkInt(this), other.expr))
-}
+operator fun Long.plus(other: Z3Expr): Z3Expr =
+    Z3ArithExpr(other.ctx, other.ctx.mkAdd(other.ctx.mkInt(this), other.expr))
 
-operator fun Z3Expr.plus(other: Z3Expr): Z3Expr {
-    return Z3ArithExpr(ctx, ctx.mkAdd(expr, other.expr))
-}
+operator fun Z3Expr.plus(other: Z3Expr): Z3Expr =
+    Z3ArithExpr(ctx, ctx.mkAdd(expr, other.expr))
 
-operator fun Z3Expr.times(other: Long): Z3Expr {
-    return Z3ArithExpr(ctx, ctx.mkMul(expr, ctx.mkInt(other)))
-}
+operator fun Z3Expr.times(other: Long): Z3Expr =
+    Z3ArithExpr(ctx, ctx.mkMul(expr, ctx.mkInt(other)))
 
-operator fun Long.times(other: Z3Expr): Z3Expr {
-    return Z3ArithExpr(other.ctx, other.ctx.mkMul(other.ctx.mkInt(this), other.expr))
-}
+operator fun Long.times(other: Z3Expr): Z3Expr =
+    Z3ArithExpr(other.ctx, other.ctx.mkMul(other.ctx.mkInt(this), other.expr))
 
-operator fun Z3Expr.times(other: Z3Expr): Z3Expr {
-    return Z3ArithExpr(ctx, ctx.mkMul(expr, other.expr))
-}
+operator fun Z3Expr.times(other: Z3Expr): Z3Expr =
+    Z3ArithExpr(ctx, ctx.mkMul(expr, other.expr))
 
-operator fun Z3Expr.div(other: Long): Z3Expr {
-    return Z3ArithExpr(ctx, ctx.mkDiv(expr, ctx.mkInt(other)))
-}
+operator fun Z3Expr.div(other: Long): Z3Expr =
+    Z3ArithExpr(ctx, ctx.mkDiv(expr, ctx.mkInt(other)))
 
-operator fun Long.div(other: Z3Expr): Z3Expr {
-    return Z3ArithExpr(other.ctx, other.ctx.mkDiv(other.ctx.mkInt(this), other.expr))
-}
+operator fun Long.div(other: Z3Expr): Z3Expr =
+    Z3ArithExpr(other.ctx, other.ctx.mkDiv(other.ctx.mkInt(this), other.expr))
 
-operator fun Z3Expr.div(other: Z3Expr): Z3Expr {
-    return Z3ArithExpr(other.ctx, other.ctx.mkDiv(expr, other.expr))
-}
+operator fun Z3Expr.div(other: Z3Expr): Z3Expr =
+    Z3ArithExpr(other.ctx, other.ctx.mkDiv(expr, other.expr))
 
-infix fun Z3Expr.eq(other: Z3Expr): Z3BoolExpr {
-    return Z3BoolExpr(ctx, ctx.mkEq(this.expr, other.expr))
-}
+infix fun Z3Expr.eq(other: Z3Expr): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkEq(this.expr, other.expr))
 
-infix fun Z3Expr.neq(other: Z3Expr): Z3BoolExpr = !(this eq other)
+infix fun Z3Expr.neq(other: Z3Expr): Z3BoolExpr =
+    !(this eq other)
 
-infix fun Z3Expr.le(other: Z3Expr): Z3BoolExpr {
-    return Z3BoolExpr(ctx, ctx.mkLe(expr, other.expr))
-}
+infix fun Z3Expr.le(other: Z3Expr): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkLe(expr, other.expr))
 
-infix fun Z3Expr.lt(other: Z3Expr): Z3BoolExpr {
-    return Z3BoolExpr(ctx, ctx.mkLt(expr, other.expr))
-}
+infix fun Z3Expr.lt(other: Z3Expr): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkLt(expr, other.expr))
 
-infix fun Z3Expr.ge(other: Z3Expr): Z3BoolExpr {
-    return Z3BoolExpr(ctx, ctx.mkGe(expr, other.expr))
-}
+infix fun Z3Expr.ge(other: Z3Expr): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkGe(expr, other.expr))
 
-infix fun Z3Expr.gt(other: Z3Expr): Z3BoolExpr {
-    return Z3BoolExpr(ctx, ctx.mkGt(expr, other.expr))
-}
+infix fun Z3Expr.gt(other: Z3Expr): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkGt(expr, other.expr))
 
-private fun Z3Expr.lit(value: Long) = Z3ArithExpr(ctx, ctx.mkInt(value))
+private fun Z3Expr.literal(value: Long) =
+    Z3ArithExpr(ctx, ctx.mkInt(value))
 
-infix fun Z3Expr.eq(other: Long): Z3BoolExpr = this eq lit(other)
-infix fun Z3Expr.neq(other: Long): Z3BoolExpr = this neq lit(other)
-infix fun Z3Expr.le(other: Long): Z3BoolExpr = this le lit(other)
-infix fun Z3Expr.lt(other: Long): Z3BoolExpr = this lt lit(other)
-infix fun Z3Expr.ge(other: Long): Z3BoolExpr = this ge lit(other)
-infix fun Z3Expr.gt(other: Long): Z3BoolExpr = this gt lit(other)
+infix fun Z3Expr.eq(other: Long): Z3BoolExpr = this eq literal(other)
+infix fun Z3Expr.neq(other: Long): Z3BoolExpr = this neq literal(other)
+infix fun Z3Expr.le(other: Long): Z3BoolExpr = this le literal(other)
+infix fun Z3Expr.lt(other: Long): Z3BoolExpr = this lt literal(other)
+infix fun Z3Expr.ge(other: Long): Z3BoolExpr = this ge literal(other)
+infix fun Z3Expr.gt(other: Long): Z3BoolExpr = this gt literal(other)
 
-infix fun Z3BoolExpr.and(other: Z3BoolExpr): Z3BoolExpr {
-    return Z3BoolExpr(ctx, ctx.mkAnd(expr, other.expr))
-}
+infix fun Z3BoolExpr.and(other: Z3BoolExpr): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkAnd(expr, other.expr))
 
-infix fun Z3BoolExpr.or(other: Z3BoolExpr): Z3BoolExpr {
-    return Z3BoolExpr(ctx, ctx.mkOr(expr, other.expr))
-}
+infix fun Z3BoolExpr.or(other: Z3BoolExpr): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkOr(expr, other.expr))
 
-infix fun Z3BoolExpr.implies(other: Z3BoolExpr): Z3BoolExpr {
-    return Z3BoolExpr(ctx, ctx.mkImplies(expr, other.expr))
-}
+infix fun Z3BoolExpr.implies(other: Z3BoolExpr): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkImplies(expr, other.expr))
 
-operator fun Z3BoolExpr.not(): Z3BoolExpr = Z3BoolExpr(ctx, ctx.mkNot(expr))
+operator fun Z3BoolExpr.not(): Z3BoolExpr =
+    Z3BoolExpr(ctx, ctx.mkNot(expr))
 
 class Z3Context(private val ctx: Context) {
     lateinit var model: Model
@@ -135,7 +119,7 @@ class Z3Context(private val ctx: Context) {
     fun const(value: Long) = Z3ArithExpr(ctx, ctx.mkInt(value))
 
     fun distinct(vararg exprs: Z3Expr): Z3BoolExpr {
-        val args = exprs.map { it.expr as Expr<ArithSort> }.toTypedArray()
+        val args = exprs.map { it.expr as Expr<*> }.toTypedArray()
         return Z3BoolExpr(ctx, ctx.mkDistinct(*args))
     }
 
@@ -215,8 +199,5 @@ class Z3Context(private val ctx: Context) {
     }
 }
 
-fun <R> z3(fn: Z3Context.() -> R): R {
-    return Context().use {
-        Z3Context(it).fn()
-    }
-}
+fun <R> z3(fn: Z3Context.() -> R): R =
+    Context().use { Z3Context(it).run(fn) }
