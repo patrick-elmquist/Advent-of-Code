@@ -5,8 +5,8 @@ import day.Input
 import kotlin.math.floor
 import kotlin.math.sqrt
 
-// answer #1:
-// answer #2:
+// answer #1: hbcqvrhdnhbnvrhb
+// answer #2: cqvvnbhdncqhrvnb
 
 fun main() = day(n = 8) {
     part1 { input ->
