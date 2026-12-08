@@ -8,6 +8,8 @@ import geometry.Vec2i
 
 var loggingEnabled = true
 
+fun stop(): Nothing = error("Manual break, remove stop() to proceed")
+
 /**
  * Abuse the util.not operator fun for quick logging
  * If you are reading this, for the love geometry.of god, don't use this in production code
@@ -17,8 +19,22 @@ inline operator fun String.not() {
     if (loggingEnabled) println(this)
 }
 
-inline fun <T> T.out(): T {
-    log(this.toString())
+/** Logs and returns the receiver. Label is optional: x.out("x") -> "x: 42" */
+inline fun <T> T.out(label: String? = null): T {
+    log(if (label == null) toString() else "$label: $this")
+    return this
+}
+
+/** Logs each element on its own line, returns the receiver. */
+inline fun <T, I : Iterable<T>> I.outEach(label: String? = null): I {
+    if (label != null) log("$label:")
+    forEach { log("  $it") }
+    return this
+}
+
+/** Logs a derived value (e.g. size) but returns the receiver untouched. */
+inline fun <T> T.outOf(label: String? = null, transform: (T) -> Any?): T {
+    transform(this).out(label)
     return this
 }
 
@@ -118,7 +134,7 @@ fun exportDirectedDot(edges: List<Pair<String, String>>, outputPath: String = "g
         appendLine("  node [shape=box, style=\"rounded,filled\", fillcolor=\"#eef4ff\", fontname=\"Menlo\", fontsize=10];")
         appendLine("  edge [color=\"#66666699\", arrowsize=0.7];")
 
-        for ((a, b) in edgeSet) {
+        for ([a, b] in edgeSet) {
             if ((a to b) in visited) continue
             if ((b to a) in edgeSet) {
                 appendLine("  \"$a\" -> \"$b\" [dir=both];")
