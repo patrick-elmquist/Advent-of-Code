@@ -1,8 +1,6 @@
 package day08
 
 import day
-import util.out
-import util.outOf
 import kotlin.math.floor
 import kotlin.math.sqrt
 
@@ -12,89 +10,70 @@ import kotlin.math.sqrt
 fun main() = day(n = 8) {
     part1 { input ->
         val seed = input.lines[0].split(" ").last()
-        val start = input.lines[1].split(" ").last().toInt()
+        val start = input.lines[1].split(" ").last().toLong()
         val length = input.lines[2].split(" ").last().toInt()
 
-        val desiredLength = start + length
-        val string = iterate2(seed, desiredLength)
-        string.substring(start - 1, desiredLength - 1)
+        string(seed, start, length)
     }
     verify {
-        breakAfterTest = true
         expect result "hbcqvrhdnhbnvrhb"
         run test 1 expect "dceacbed"
         run test 2 expect "ceacbede"
     }
 
     part2 { input ->
-//        val extra = 100_000_000_000_000
-        val extra = 0
+        val extra = 100000000000000
         val seed = input.lines[0].split(" ").last()
-        val start = (input.lines[1].split(" ").last().toLong() + extra).out()
-        val length = input.lines[2].split(" ").last().toLong().out()
+        val start = input.lines[1].split(" ").last().toLong() + extra
+        val length = input.lines[2].split(" ").last().toInt()
 
-
-        // abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
-        // abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
-
-        val iterationsNeeded = termsToExceed(
-            constant = seed.length.toLong(),
-            target = start + length,
-        ).out("iterations")
-
-        val string11 = lengthAfterIterations(
-            seed = seed,
-            n = iterationsNeeded.toInt(),
-        ).outOf { "$it (${it.length})" }
-
-        string11.drop(iterationsNeeded.toInt())
-            .take((iterationsNeeded - 1).toInt()).out("dropped")
-            .reversed()
-            .out("reversed")
-            .take(length.toInt())
-            .out("this?")
+        string(seed, start, length)
     }
     verify {
-        breakAfterTest = true
-        expect result null
-//        run test 1 expect "edebcaac"
-        run test 1 expect "dceacbed"
-        run test 2 expect "ceacbede"
+        expect result "cqvvnbhdncqhrvnb"
+        run test 1 expect "edebcaac"
     }
 }
 
-private fun termsToExceed(constant: Long, target: Long, startN: Long = 1): Long {
-    if (constant > target) return 0L
+private fun string(seed: String, start: Long, length: Int): String {
+    val requiredLength = start + length
+
+    val stepsRequired = stepsToExceed(
+        constant = seed.length,
+        target = requiredLength,
+    )
+
+    val endLength = lengthAfterNSteps(seed, n = stepsRequired)
+    val diff = (endLength - requiredLength).toInt()
+
+    return generateWindow(seed, len = stepsRequired)
+        .drop(diff)
+        .take(length)
+        .reversed()
+}
+
+private fun stepsToExceed(constant: Int, target: Long, startN: Int = 1): Int {
+    if (constant > target) return 0
     val b = startN - 0.5
     val discriminant = b * b + 2.0 * (target - constant)
     val kExact = -b + sqrt(discriminant)
-    return floor(kExact).toLong() + 1L
+    return floor(kExact).toInt() + 1
 }
 
-private fun iterate2(
-    seed: String,
-    length: Int,
-): String {
-    val builder = StringBuilder(seed)
-    var N = 0
-    while (builder.length < length) {
-        val endIndex = N + N + 1
-        val substring = builder.substring(N, endIndex)
-        builder.append(substring.reversed())
-        N++
-    }
-    return builder.toString()
+private fun lengthAfterNSteps(seed: String, n: Int): Int {
+    return seed.length + n * (n + 1) / 2
 }
 
-private fun lengthAfterIterations(
-    seed: String,
-    n: Int,
-): String {
+private fun generateWindow(seed: String, len: Int): String {
     val builder = StringBuilder(seed)
-    repeat(n) { N ->
-        val endIndex = N + N + 1
-        val substring = builder.substring(N, endIndex)
+    var n = 0
+    while (builder.length < len * 2) {
+        val endIndex = n + n + 1
+        val substring = builder.substring(n, endIndex)
         builder.append(substring.reversed())
+        n++
     }
-    return builder.toString()
+    // Initial `len` chars have already been used and are not
+    // part of the active window
+    return builder.drop(len).toString()
 }
