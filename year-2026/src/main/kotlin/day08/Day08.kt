@@ -1,6 +1,7 @@
 package day08
 
 import day
+import day.Input
 import kotlin.math.floor
 import kotlin.math.sqrt
 
@@ -9,11 +10,8 @@ import kotlin.math.sqrt
 
 fun main() = day(n = 8) {
     part1 { input ->
-        val seed = input.lines[0].split(" ").last()
-        val start = input.lines[1].split(" ").last().toLong()
-        val length = input.lines[2].split(" ").last().toInt()
-
-        string(seed, start, length)
+        val [seed, start, length] = parseInput(input)
+        generatePassword(seed, start, length)
     }
     verify {
         expect result "hbcqvrhdnhbnvrhb"
@@ -22,12 +20,9 @@ fun main() = day(n = 8) {
     }
 
     part2 { input ->
-        val extra = 100000000000000
-        val seed = input.lines[0].split(" ").last()
-        val start = input.lines[1].split(" ").last().toLong() + extra
-        val length = input.lines[2].split(" ").last().toInt()
-
-        string(seed, start, length)
+        val extra = 100_000_000_000_000
+        val [seed, start, length] = parseInput(input)
+        generatePassword(seed, start + extra, length)
     }
     verify {
         expect result "cqvvnbhdncqhrvnb"
@@ -35,7 +30,14 @@ fun main() = day(n = 8) {
     }
 }
 
-private fun string(seed: String, start: Long, length: Int): String {
+private fun parseInput(input: Input): Triple<String, Long, Int> {
+    val seed = input.lines[0].split(" ").last()
+    val start = input.lines[1].split(" ").last().toLong()
+    val length = input.lines[2].split(" ").last().toInt()
+    return Triple(seed, start, length)
+}
+
+private fun generatePassword(seed: String, start: Long, length: Int): String {
     val requiredLength = start + length
 
     val stepsRequired = stepsToExceed(
@@ -44,10 +46,10 @@ private fun string(seed: String, start: Long, length: Int): String {
     )
 
     val endLength = lengthAfterNSteps(seed, n = stepsRequired)
-    val diff = (endLength - requiredLength).toInt()
+    val overshoot = (endLength - requiredLength).toInt()
 
     return generateWindow(seed, len = stepsRequired)
-        .drop(diff)
+        .drop(overshoot)
         .take(length)
         .reversed()
 }
@@ -60,8 +62,8 @@ private fun stepsToExceed(constant: Int, target: Long, startN: Int = 1): Int {
     return floor(kExact).toInt() + 1
 }
 
-private fun lengthAfterNSteps(seed: String, n: Int): Int {
-    return seed.length + n * (n + 1) / 2
+private fun lengthAfterNSteps(seed: String, n: Int): Long {
+    return seed.length + n.toLong() * (n + 1) / 2
 }
 
 private fun generateWindow(seed: String, len: Int): String {
