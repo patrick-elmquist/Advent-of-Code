@@ -41,7 +41,7 @@ private fun generatePassword(seed: String, start: Long, length: Int): String {
     val requiredLength = start + length
 
     val stepsRequired = stepsToExceed(
-        constant = seed.length,
+        seedLength = seed.length,
         target = requiredLength,
     )
 
@@ -54,12 +54,11 @@ private fun generatePassword(seed: String, start: Long, length: Int): String {
         .reversed()
 }
 
-private fun stepsToExceed(constant: Int, target: Long, startN: Int = 1): Int {
-    if (constant > target) return 0
-    val b = startN - 0.5
-    val discriminant = b * b + 2.0 * (target - constant)
-    val kExact = -b + sqrt(discriminant)
-    return floor(kExact).toInt() + 1
+private fun stepsToExceed(seedLength: Int, target: Long): Int {
+    val offset = 0.5
+    val discriminant = offset * offset + 2.0 * (target - seedLength)
+    val exactSteps = -offset + sqrt(discriminant)
+    return floor(exactSteps).toInt() + 1
 }
 
 private fun lengthAfterNSteps(seed: String, n: Int): Long {
