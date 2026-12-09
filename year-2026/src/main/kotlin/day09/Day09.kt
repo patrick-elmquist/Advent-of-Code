@@ -2,6 +2,7 @@ package day09
 
 import day
 import day.grid
+import ext.arrayDequeOf
 import geometry.Vec2i
 import util.out
 import util.print
@@ -49,6 +50,22 @@ private fun slowRepair(grid: Map<Vec2i, Char>): Map<Vec2i, Char> {
     )!!
 }
 
+private fun quickBfs(from: Vec2i, grid: Map<Vec2i, Char>, visited: Set<Vec2i>): Boolean {
+    val seen = visited.toMutableSet()
+    val queue = arrayDequeOf(from)
+    while (queue.isNotEmpty()) {
+        val current = queue.removeFirst()
+
+        if (current in seen) continue
+        seen += current
+
+        queue += current.neighbors()
+            .filter { it !in seen && it in grid }
+    }
+
+    return seen.size == grid.size
+}
+
 val leftCandidates = setOf('-', '7', 'J')
 val rightCandidates = setOf('-', 'L', 'F')
 val upCandidates = setOf('|', 'L', 'J')
@@ -84,18 +101,23 @@ private fun rec(
             val grid = grid.toMutableMap().apply { this[current] = option }
             val next = next(grid, current, option, visited)
             ifOrNull(next != null) {
-                rec(
-                    current = next,
-                    grid = grid,
-                    visited = visited + current,
-                    target = target,
-                    previous = current,
-                )
+                if (quickBfs(next, grid, visited)) {
+                    rec(
+                        current = next,
+                        grid = grid,
+                        visited = visited + current,
+                        target = target,
+                        previous = current,
+                    )
+                } else {
+//                    out("contains islands")
+                    null
+                }
             }
         }
     } else {
         val next = next(grid, current, value, visited)
-        return ifOrNull(next != null) {
+        ifOrNull(next != null) {
             rec(
                 current = next,
                 grid = grid,
