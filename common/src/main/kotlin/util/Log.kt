@@ -75,20 +75,25 @@ fun <T> Map<Vec2i, T>.print(
     width: IntRange? = null,
     height: IntRange? = null,
     block: (Vec2i, T?) -> Any? = { _, c -> c },
-) {
+): String {
+    val builder = StringBuilder()
     val xRange = width ?: minMax { it.key.x }
     val yRange = height ?: minMax { it.key.y }
     for (y in yRange) {
         for (x in xRange) {
             val point = Vec2i(x, y)
             if (loggingEnabled) {
-                print(block(point, get(point)))
+                val char = block(point, get(point))
+                print(char)
+                builder.append(char)
             }
         }
         if (loggingEnabled) {
             println()
+            builder.appendLine()
         }
     }
+    return builder.toString()
 }
 
 fun <T> Map<Vec2i, T>.printPadded(
