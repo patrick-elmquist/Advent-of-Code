@@ -2,13 +2,10 @@ package day09
 
 import day
 import day.grid
-import ext.arrayDequeOf
 import geometry.Vec2i
-import util.out
-import util.print
 
 // answer #1: 7900614718
-// answer #2:
+// answer #2: 8724107804
 
 fun main() = day(n = 9) {
     part1 { input ->
@@ -26,170 +23,14 @@ fun main() = day(n = 9) {
     }
 
     part2 { input ->
-        var grid = input.grid
-            .filter { it.value != '#' }
-            .toMutableMap()
-        quickRepair(grid)
-        grid.print { i, ch -> ch ?: '#' }
-        grid = slowRepair(grid).toMutableMap()
-        calculateScore(grid)
+        val grid = input.grid.filter { it.value != '#' }
+        calculateScore(solve(grid))
     }
     verify {
-        expect result null
+        expect result 8724107804L
         run test 1 expect 662985L
         run test 3 expect 2663193L
     }
-}
-
-private fun slowRepair(grid: Map<Vec2i, Char>): Map<Vec2i, Char> {
-    return rec(
-        current = grid.keys.minOf { it },
-        previous = null,
-        grid = grid.toMutableMap(),
-        visited = mutableSetOf(),
-        target = grid.size,
-    )!!
-}
-
-private fun quickBfs(from: Vec2i, grid: Map<Vec2i, Char>, visited: Set<Vec2i>): Boolean {
-    val seen = visited.toMutableSet()
-    val queue = arrayDequeOf(from)
-    while (queue.isNotEmpty()) {
-        val current = queue.removeFirst()
-
-        if (current in seen) continue
-
-        val neighbors = current.neighbors()
-            .filter { it !in seen && it in grid }
-            .toList()
-
-        seen += current
-
-        queue += neighbors
-    }
-
-    return seen.size == grid.size
-}
-
-val leftCandidates = setOf('-', '7', 'J')
-val rightCandidates = setOf('-', 'L', 'F')
-val upCandidates = setOf('|', 'L', 'J')
-val downCandidates = setOf('|', '7', 'F')
-private fun rec(
-    current: Vec2i,
-    grid: MutableMap<Vec2i, Char>,
-    visited: MutableSet<Vec2i>,
-    target: Int,
-    previous: Vec2i? = null,
-    guesses: Int = 0,
-): Map<Vec2i, Char>? {
-//    out(visited.size, guesses)
-    if (current in visited) return null
-
-    if (visited.size + 1 == target) {
-        out(current, grid[current], previous, visited.size, grid.size)
-        grid.print { _, ch -> ch ?: '#' }
-        println()
-        return grid
-    }
-
-    val value = grid.getValue(current)
-    return if (value == '.') {
-        val previousValue = grid.getValue(previous!!)
-        val options = when (previous) {
-            current.left -> leftCandidates
-            current.right -> rightCandidates
-            current.up -> upCandidates
-            current.down -> downCandidates
-            else -> error("Unreachable $previousValue $previous")
-        }
-
-        options.firstNotNullOfOrNull { option ->
-            grid[current] = option
-            val next = next(grid, current, option, visited)
-            if (next != null) {
-                val g2 = grid.toMutableMap()
-                quickRepair(g2)
-                if (quickBfs(next, grid, visited)) {
-                    visited += current
-                    val result = rec(
-                        current = next,
-                        grid = g2,
-                        visited = visited,
-                        target = target,
-                        previous = current,
-                        guesses = guesses + 1,
-                    )
-                    if (result == null) {
-                        visited -= current
-                        grid[current] = '.'
-                        null
-                    } else {
-                        result
-                    }
-                } else {
-                    grid[current] = '.'
-                    null
-                }
-            } else {
-                grid[current] = '.'
-                null
-            }
-        }
-    } else {
-        val next = next(grid, current, value, visited)
-        ifOrNull(next != null) {
-            visited += current
-            val result = rec(
-                current = next,
-                grid = grid,
-                visited = visited,
-                target = target,
-                previous = current,
-                guesses = guesses + 1,
-            )
-            if (result == null) {
-                visited -= current
-                null
-            } else {
-                result
-            }
-        }
-    }
-}
-
-val rightValid = setOf('.', '-', '7', 'J')
-val leftValid = setOf('.', '-', 'F', 'L')
-val upValid = setOf('.', '|', '7', 'F')
-val downValid = setOf('.', '|', 'L', 'J')
-private fun next(
-    grid: Map<Vec2i, Char>,
-    current: Vec2i,
-    value: Char,
-    visited: Set<Vec2i>,
-): Vec2i? {
-    val left = current.left
-    val right = current.right
-    val up = current.up
-    val down = current.down
-    val valid = mapOf(
-        right to rightValid,
-        left to leftValid,
-        up to upValid,
-        down to downValid,
-    )
-    val next = when (value) {
-        '-' -> if (left in visited) right else left
-        '|' -> if (up in visited) down else up
-        'L' -> if (up in visited) right else up
-        '7' -> if (left in visited) down else left
-        'F' -> if (right in visited) down else right
-        'J' -> if (up in visited) left else up
-        else -> error("Unrecognized char: $value")
-    }
-
-    val validSet = valid.getValue(next)
-    return next.takeIf { grid[it] in validSet }
 }
 
 private fun quickRepair(grid: MutableMap<Vec2i, Char>) {
@@ -256,6 +97,111 @@ private fun quickRepair(grid: MutableMap<Vec2i, Char>) {
     }
 }
 
+private const val PIPES = "|-F7LJ"
+
+private fun connections(p: Vec2i, ch: Char): List<Vec2i> = when (ch) {
+    '|' -> listOf(p.up, p.down)
+    '-' -> listOf(p.left, p.right)
+    'F' -> listOf(p.right, p.down)
+    '7' -> listOf(p.left, p.down)
+    'L' -> listOf(p.up, p.right)
+    'J' -> listOf(p.up, p.left)
+    else -> emptyList()
+}
+
+private class Dsu(n: Int) {
+    private val parent = IntArray(n) { it }
+    fun find(x: Int): Int {
+        var root = x
+        while (parent[root] != root) root = parent[root]
+        return root
+    }
+
+    fun union(a: Int, b: Int): Boolean {
+        val aRoot = find(a)
+        val bRoot = find(b)
+        if (aRoot == bRoot) return false
+        parent[aRoot] = bRoot
+        return true
+    }
+}
+
+private fun solve(grid: Map<Vec2i, Char>): Map<Vec2i, Char> {
+    val tiles = grid.keys.toList()
+    val index = tiles.withIndex().associate { [i, p] -> p to i }
+    val dsu = Dsu(tiles.size)
+    var components = tiles.size
+
+    // Which neighbors could each tile still connect to?
+    val possibleConnections = grid.mapValues { [p, ch] ->
+        val candidates = if (ch == '.') {
+            p.neighbors().filter { it in grid }.toList()
+        } else {
+            connections(p, ch)
+        }
+        candidates
+            .filter { n ->
+                val other = grid.getValue(n)
+                other == '.' || p in connections(n, other)
+            }
+            .toMutableSet()
+    }
+    // Which connections are decided?
+    val fixedConnections = tiles.associateWith { mutableSetOf<Vec2i>() }
+
+    fun commit(a: Vec2i, b: Vec2i): Boolean {
+        if (!fixedConnections.getValue(a).add(b)) return false
+        fixedConnections.getValue(b).add(a)
+        if (dsu.union(index.getValue(a), index.getValue(b))) components--
+        return true
+    }
+
+    fun forbid(a: Vec2i, b: Vec2i) {
+        possibleConnections.getValue(a) -= b
+        possibleConnections.getValue(b) -= a
+    }
+
+    // Apply the rules until nothing changes
+    do {
+        var changed = false
+        for (tile in tiles) {
+            val possible = possibleConnections.getValue(tile).toList()
+            val done = fixedConnections.getValue(tile)
+            when {
+                done.size == 2 ->
+                    for (connection in possible) {
+                        if (connection !in done) {
+                            forbid(tile, connection)
+                            changed = true
+                        }
+                    }
+
+                possible.size == 2 ->
+                    for (connection in possible) {
+                        if (commit(tile, connection)) {
+                            changed = true
+                        }
+                    }
+
+                else -> for (connection in possible) {
+                    // joining two ends of one chain closes a loop, only OK at the very end
+                    val tileChain = dsu.find(index.getValue(tile))
+                    val connectionChain = dsu.find(index.getValue(connection))
+                    val sameChain = tileChain == connectionChain
+                    if (connection !in done && sameChain && components > 1) {
+                        forbid(tile, connection)
+                        changed = true
+                    }
+                }
+            }
+        }
+    } while (changed)
+
+    return tiles.associateWith { p ->
+        PIPES.first { connections(p, it).toSet() == fixedConnections.getValue(p) }
+    }
+}
+
 private fun calculateScore(grid: Map<Vec2i, Char>): Long {
     val values = mapOf(
         '|' to 2,
@@ -269,7 +215,6 @@ private fun calculateScore(grid: Map<Vec2i, Char>): Long {
     )
 
     return grid.entries.sumOf { [p, value] ->
-        val factor = 1L + p.x * 1000L + p.y
-        values.getValue(value) * factor
+        values.getValue(value) * (1L + p.x * 1000L + p.y)
     }
 }
