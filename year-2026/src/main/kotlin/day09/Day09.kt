@@ -30,6 +30,7 @@ fun main() = day(n = 9) {
             .filter { it.value != '#' }
             .toMutableMap()
         quickRepair(grid)
+        grid.print { i, ch -> ch ?: '#' }
         grid = slowRepair(grid).toMutableMap()
         calculateScore(grid)
     }
@@ -44,8 +45,8 @@ private fun slowRepair(grid: Map<Vec2i, Char>): Map<Vec2i, Char> {
     return rec(
         current = grid.keys.minOf { it },
         previous = null,
-        grid = grid.toMap(),
-        visited = emptySet(),
+        grid = grid.toMutableMap(),
+        visited = mutableSetOf(),
         target = grid.size,
     )!!
 }
@@ -57,10 +58,14 @@ private fun quickBfs(from: Vec2i, grid: Map<Vec2i, Char>, visited: Set<Vec2i>): 
         val current = queue.removeFirst()
 
         if (current in seen) continue
+
+        val neighbors = current.neighbors()
+            .filter { it !in seen && it in grid }
+            .toList()
+
         seen += current
 
-        queue += current.neighbors()
-            .filter { it !in seen && it in grid }
+        queue += neighbors
     }
 
     return seen.size == grid.size
@@ -72,11 +77,13 @@ val upCandidates = setOf('|', 'L', 'J')
 val downCandidates = setOf('|', '7', 'F')
 private fun rec(
     current: Vec2i,
-    grid: Map<Vec2i, Char>,
-    visited: Set<Vec2i>,
+    grid: MutableMap<Vec2i, Char>,
+    visited: MutableSet<Vec2i>,
     target: Int,
     previous: Vec2i? = null,
+    guesses: Int = 0,
 ): Map<Vec2i, Char>? {
+//    out(visited.size, guesses)
     if (current in visited) return null
 
     if (visited.size + 1 == target) {
@@ -98,33 +105,55 @@ private fun rec(
         }
 
         options.firstNotNullOfOrNull { option ->
-            val grid = grid.toMutableMap().apply { this[current] = option }
+            grid[current] = option
             val next = next(grid, current, option, visited)
-            ifOrNull(next != null) {
+            if (next != null) {
+                val g2 = grid.toMutableMap()
+                quickRepair(g2)
                 if (quickBfs(next, grid, visited)) {
-                    rec(
+                    visited += current
+                    val result = rec(
                         current = next,
-                        grid = grid,
-                        visited = visited + current,
+                        grid = g2,
+                        visited = visited,
                         target = target,
                         previous = current,
+                        guesses = guesses + 1,
                     )
+                    if (result == null) {
+                        visited -= current
+                        grid[current] = '.'
+                        null
+                    } else {
+                        result
+                    }
                 } else {
-//                    out("contains islands")
+                    grid[current] = '.'
                     null
                 }
+            } else {
+                grid[current] = '.'
+                null
             }
         }
     } else {
         val next = next(grid, current, value, visited)
         ifOrNull(next != null) {
-            rec(
+            visited += current
+            val result = rec(
                 current = next,
                 grid = grid,
-                visited = visited + current,
+                visited = visited,
                 target = target,
                 previous = current,
+                guesses = guesses + 1,
             )
+            if (result == null) {
+                visited -= current
+                null
+            } else {
+                result
+            }
         }
     }
 }
