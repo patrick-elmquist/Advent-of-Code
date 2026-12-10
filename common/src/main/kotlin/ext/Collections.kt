@@ -129,3 +129,26 @@ fun <T> Map<Vec2i, T>.allOrientations(): List<Map<Vec2i, T>> {
     val flipped = mapKeys { [p, _] -> Vec2i(max - p.x, p.y) }
     return rotations(this) + rotations(flipped)
 }
+
+/**
+ * A Map where `[key]` returns a non-null value, throws if the key is missing
+ */
+class NonNullMap<K, V>(private val map: Map<K, V>) : Map<K, V> by map {
+    override fun get(key: K): V = map.getValue(key)
+}
+
+fun <K, V> Map<K, V>.nonNull(): NonNullMap<K, V> = NonNullMap(this)
+
+/**
+ * A MutableMap where `[key]` returns a non-null value, missing keys are
+ * populated using the default function.
+ */
+class DefaultMap<K, V>(
+    private val map: MutableMap<K, V> = mutableMapOf(),
+    private val default: (K) -> V,
+) : MutableMap<K, V> by map {
+    override fun get(key: K): V = map.getOrPut(key) { default(key) }
+}
+
+fun <K, V> Map<K, V>.default(default: (K) -> V): DefaultMap<K, V> =
+    DefaultMap(toMutableMap(), default)
