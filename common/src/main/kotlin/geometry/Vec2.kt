@@ -5,7 +5,7 @@ import kotlin.math.abs
 /**
  * Class representing a point in 2 dimensions
  */
-data class Vec2i(val x: Int, val y: Int): Comparable<Vec2i> {
+data class Vec2i(val x: Int, val y: Int) : Comparable<Vec2i> {
 
     constructor(xy: List<Int>) : this(xy[0], xy[1])
 
@@ -62,6 +62,8 @@ fun Vec2i(x: String, y: String) =
 
 fun Vec2i(match: MatchResult.Destructured) =
     match.let { [x, y] -> Vec2i(x.toInt(), y.toInt()) }
+
+fun Vec2i.toVec2l() = Vec2l(x, y)
 
 operator fun Vec2i.plus(dir: Direction) = this + dir.point
 operator fun Vec2i.minus(dir: Direction) = this - dir.point
@@ -125,6 +127,9 @@ data class Vec2l(val x: Long, val y: Long) : Comparable<Vec2l> {
 
 fun Vec2l(x: String, y: String) =
     Vec2l(x.toLong(), y.toLong())
+
+fun Vec2l(vec2i: Vec2i) =
+    Vec2l(vec2i.x, vec2i.y)
 
 fun Vec2l(match: MatchResult.Destructured) =
     match.let { (x, y) -> Vec2l(x.toLong(), y.toLong()) }

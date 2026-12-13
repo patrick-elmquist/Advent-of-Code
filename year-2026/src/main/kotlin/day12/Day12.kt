@@ -5,106 +5,71 @@ import ext.DefaultMap
 import ext.arrayDequeOf
 import ext.grid
 import ext.minMax
-import ext.nonNull
 import ext.sliceByBlankLine
 import geometry.Direction
 import geometry.Vec2i
-import util.not
+import geometry.Vec2l
+import geometry.toVec2l
 import util.out
 import java.util.PriorityQueue
 
-// answer #1:
-// answer #2:
+// answer #1: 822133334854362
+// answer #2: N/A
 
 fun main() = day(n = 12) {
     part1 { input ->
-        val start = "T"
         val rooms = input.lines.sliceByBlankLine()
             .filter { it.isNotEmpty() }
             .chunked(3)
-            .map { [a, b, c] ->
-                val name = a.first().drop(6).take(1)
+            .associate { [a, b, c] ->
+                val name = a.first().drop(6).take(1).first()
                 name to Room(
                     name = name,
                     recursive = b.grid,
                     mundane = c.grid,
                 )
             }
-            .onEach {
-                out(it.first, it.second.distances)
-            }
-            .toMap()
-            .nonNull()
 
-        val roomT = rooms["T"]
-        val grid = roomT.recursive
-        val edges = grid.map { (key, value) ->
-            val room = rooms[value.toString()]
-            val size = room.mundane.keys.maxOf { it.x } + 1
-            room.distances.entries.map { [k2, v2] ->
-                Edge(
-                    key * size + k2.first,
-                    key * size + k2.second,
-                    v2.toLong(),
-                )
-            }
-        }.filter { it.isNotEmpty() }.flatten().sortedBy { it.a }
+        var summaries = rooms.entries.associate { [n, r] ->
+            n to Summary(
+                side = r.mundane.keys.maxOf { it.x } + 1L,
+                dist = r.distances.entries.associate { [k, v] ->
+                    (k.first.toVec2l() to k.second.toVec2l()) to v
+                },
+            )
+        }
 
-        !"edges"
-        edges.forEach { it.out() }
-
-        val additionalEdges = buildSet {
-            edges.forEach { e1 ->
-                edges.forEach { e2 ->
-                    if (e1 == e2) return@forEach
-                    val match = e1.b.neighbors().singleOrNull { it == e2.a }
-                    if (match != null) {
-                        add(Edge(a = e1.b, b = match, cost = 1))
-                        add(Edge(a = match, b = e1.b, cost = 1))
-                    }
-                }
+        repeat(8) {
+            summaries = rooms.entries.associate { [n, r] ->
+                n to combine(r.recursive, summaries)
             }
         }
-        !"additional edges"
-        additionalEdges.forEach { it.out() }
 
-        val allEdges = edges + additionalEdges
-        val starts = allEdges.map { it.a }.filter { it.x == 0 }
-        val endX = allEdges.maxOf { it.a.x }.out("max")
-        val outs = mutableSetOf<Pair<Vec2i, Long>>()
-        for (start in starts) {
-            val output = dijkstra(start, allEdges)
-            out(output)
-            val min = output.filter { it.key.x == endX }.minOfOrNull { it.value }
-            if (min != null) {
-                outs += start to min
-            }
-        }
-        out("out", outs)
-        outs.forEach { out ->
-            out(out)
-        }
+        val t = rooms.getValue('T')
+        val graph = buildGraph(t.recursive, summaries)
+        val maxX = (t.recursive.keys.maxOf { it.x } + 1) * summaries.values.first().side - 1
+        dijkstra(graph.keys.filter { it.x == 0L }, graph)
+            .filterKeys { it.x == maxX }
+            .values
+            .min()
     }
     verify {
-        expect result null
+        expect result 822133334854362L
         run test 1 expect 19472200L
     }
 
-    part2 { input ->
-
-    }
+    part2 {}
     verify {
-        expect result null
-        run test 1 expect Unit
+        expect result Unit
     }
 }
 
 private data class Room(
-    val name: String,
+    val name: Char,
     val recursive: Map<Vec2i, Char>,
     val mundane: Map<Vec2i, Char>,
 ) {
-    val distances: Map<Pair<Vec2i, Vec2i>, Int>
+    val distances: Map<Pair<Vec2i, Vec2i>, Long>
 
     init {
         val minMaxX = mundane.keys.minMax { it.x }
@@ -134,10 +99,10 @@ private data class Room(
         }.mapNotNull { (key, value) -> if (value == null) null else key to value }.toMap()
     }
 
-    private fun bfs(from: Vec2i, to: Vec2i): Int? {
-        val distances = DefaultMap<Vec2i, Int> { Int.MAX_VALUE }
+    private fun bfs(from: Vec2i, to: Vec2i): Long? {
+        val distances = DefaultMap<Vec2i, Long> { Long.MAX_VALUE }
         val visited = mutableSetOf<Vec2i>()
-        val queue = arrayDequeOf(from to 0)
+        val queue = arrayDequeOf(from to 0L)
         while (queue.isNotEmpty()) {
             val [c, steps] = queue.removeFirst()
 
@@ -155,26 +120,23 @@ private data class Room(
                     }
                 }
         }
-        return distances[to].takeIf { it != Int.MAX_VALUE }
+        return distances[to].takeIf { it != Long.MAX_VALUE }
     }
 }
 
-private data class Edge(val a: Vec2i, val b: Vec2i, val cost: Long)
-
-private fun dijkstra(start: Vec2i, edges: List<Edge>): Map<Vec2i, Long> {
-    val dist = DefaultMap(
-        map = mutableMapOf(start to 0L),
-        default = { Long.MAX_VALUE}
-    )
-    val queue = PriorityQueue<Pair<Long, Vec2i>>(compareBy { it.first })
-    queue += 0L to start
-    val adj = edges.groupBy { it.a }
+private fun dijkstra(sources: List<Vec2l>, graph: Graph): Map<Vec2l, Long> {
+    val dist = mutableMapOf<Vec2l, Long>()
+    val queue = PriorityQueue<Pair<Long, Vec2l>>(compareBy { it.first })
+    sources.forEach { source ->
+        dist[source] = 0L
+        queue += 0L to source
+    }
     while (queue.isNotEmpty()) {
         val [cost, node] = queue.poll()
-        if (cost > dist[node]) continue
-        for ([_, next, w] in adj[node].orEmpty()) {
+        if (cost > dist.getValue(node)) continue
+        for ([next, w] in graph[node].orEmpty()) {
             val newCost = cost + w
-            if (newCost < dist[next]) {
+            if (newCost < (dist[next] ?: Long.MAX_VALUE)) {
                 dist[next] = newCost
                 queue += newCost to next
             }
@@ -182,3 +144,40 @@ private fun dijkstra(start: Vec2i, edges: List<Edge>): Map<Vec2i, Long> {
     }
     return dist
 }
+
+private fun combine(grid: Map<Vec2i, Char>, prev: Map<Char, Summary>): Summary {
+    val graph = buildGraph(grid, prev)
+    val side = prev.values.first().side * (grid.keys.maxOf { it.x } + 1)
+    val border = graph.keys.filter { (x, y) ->
+        x == 0L || y == 0L || x == side - 1 || y == side - 1
+    }
+    val borderSet = border.toSet()
+    val dist = buildMap {
+        for (b in border) {
+            dijkstra(listOf(b), graph).forEach { [o, d] ->
+                if (o != b && o in borderSet) put(b to o, d)
+            }
+        }
+    }
+    return Summary(side, dist)
+}
+
+private fun buildGraph(grid: Map<Vec2i, Char>, prev: Map<Char, Summary>): Graph {
+    val sub = prev.values.first().side
+    val graph = mutableMapOf<Vec2l, MutableList<Pair<Vec2l, Long>>>()
+    grid.forEach { [cell, name] ->
+        val offset = Vec2l(cell) * sub
+        prev.getValue(name).dist.forEach { [pair, d] ->
+            graph.getOrPut(offset + pair.first) { mutableListOf() } += (offset + pair.second) to d
+        }
+    }
+
+    graph.forEach { [node, edges] ->
+        node.neighbors().filter { it in graph }.forEach { edges += it to 1L }
+    }
+
+    return graph
+}
+
+private typealias Graph = Map<Vec2l, List<Pair<Vec2l, Long>>>
+private class Summary(val side: Long, val dist: Map<Pair<Vec2l, Vec2l>, Long>)
