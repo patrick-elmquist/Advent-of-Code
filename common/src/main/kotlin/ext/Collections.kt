@@ -143,11 +143,14 @@ fun <K, V> Map<K, V>.nonNull(): NonNullMap<K, V> = NonNullMap(this)
  * A MutableMap where `[key]` returns a non-null value, missing keys are
  * populated using the default function.
  */
-class DefaultMap<K, V>(
+data class DefaultMap<K, V>(
     private val map: MutableMap<K, V> = mutableMapOf(),
     private val default: (K) -> V,
 ) : MutableMap<K, V> by map {
     override fun get(key: K): V = map.getOrPut(key) { default(key) }
+    override fun toString(): String {
+        return map.toString()
+    }
 }
 
 fun <K, V> Map<K, V>.default(default: (K) -> V): DefaultMap<K, V> =
