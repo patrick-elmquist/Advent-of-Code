@@ -58,7 +58,9 @@ fun main() = day(n = 12) {
         run test 1 expect 19472200L
     }
 
-    part2 {}
+    part2 {
+        // No part 2
+    }
     verify {
         expect result Unit
     }
