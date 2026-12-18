@@ -1,5 +1,6 @@
 package geometry
 
+import kotlin.math.abs
 import kotlin.math.sqrt
 
 data class Vec3i(val x: Int, val y: Int, val z: Int) : Comparable<Vec3i> {
@@ -66,6 +67,9 @@ data class Vec3l(val x: Long, val y: Long, val z: Long) : Comparable<Vec3l> {
         val z = (z - other.z) * (z - other.z)
         return sqrt(x.toFloat() + y.toFloat() + z.toFloat())
     }
+
+    fun manhattanDistanceTo(other: Vec3l): Long =
+        abs(other.x - x) + abs(other.y - y) + abs(other.z - z)
 
     fun neighbors(
         diagonal: Boolean = false,
