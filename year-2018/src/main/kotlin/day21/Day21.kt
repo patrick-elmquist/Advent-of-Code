@@ -24,6 +24,7 @@ fun main() = day(n = 21) {
 
 private fun runOptimizedProgram(): LinkedHashSet<Long> {
     val seen = LinkedHashSet<Long>()
+    // translated and simplified the input
     var r5 = 0L
     while (true) {
         var r3 = r5 or 65536L
@@ -33,7 +34,7 @@ private fun runOptimizedProgram(): LinkedHashSet<Long> {
             if (r3 < 256L) break
             r3 /= 256L
         }
-        if (!seen.add(r5)) break   // cycle found
+        if (!seen.add(r5)) break // cycle found
     }
     return seen
 }
