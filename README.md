@@ -14,7 +14,7 @@ Solutions for Advent of Code written in Kotlin.
 - [2019](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2019) ⭐️ 47
 - [2018](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2018) ⭐️ 50
 - [2017](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2017) ⭐️ 50
-- [2016](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2016) ⭐️ 48
+- [2016](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2016) ⭐️ 50
 - [2015](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2015) ⭐️ 50
 
 ## Setup
