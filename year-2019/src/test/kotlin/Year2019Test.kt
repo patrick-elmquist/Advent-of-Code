@@ -13,10 +13,13 @@ class Year2019Test {
         // Days without an input are skipped, as declaring would scaffold files
         if (!challenge.hasInput()) return@flatMap emptyList()
 
-        // Alternative solutions live in files named like Day03_2.kt
-        val variants = listOf("" to "") + (2..9).map { "_$it" to " ($it)" }
-        variants.mapNotNull { [fileSuffix, nameSuffix] ->
-            val className = "day%02d.Day%02d%sKt".format(n, n, fileSuffix)
+        // Alternative solutions live in files named like Day03_2.kt, or in
+        // a v2 package like day03/v2/Day03.kt
+        val id = "%02d".format(n)
+        val variants = listOf("day$id.Day${id}Kt" to "") +
+            (2..9).map { "day$id.Day${id}_${it}Kt" to " ($it)" } +
+            ("day$id.v2.Day${id}Kt" to " (v2)")
+        variants.mapNotNull { [className, nameSuffix] ->
             val solution = Solutions.declare(challenge, className)
                 ?: return@mapNotNull null
 
