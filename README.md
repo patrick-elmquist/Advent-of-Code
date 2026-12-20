@@ -11,7 +11,7 @@ Solutions for Advent of Code written in Kotlin.
 - [2022](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2022) ⭐️ 50
 - [2021](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2021) ⭐️ 50
 - [2020](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2020) ⭐️ 50
-- [2019](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2019) ⭐️ 47
+- [2019](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2019) ⭐️ 47 (In progress)
 - [2018](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2018) ⭐️ 50
 - [2017](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2017) ⭐️ 50
 - [2016](https://github.com/patrick-elmquist/Advent-of-Code/tree/main/year-2016) ⭐️ 50
@@ -21,7 +21,6 @@ Solutions for Advent of Code written in Kotlin.
 For input downloads, set `session` in `local.properties` in the project
 directory or in `~/.gradle/local.properties`. The first nonempty file takes
 precedence.
-
 
 ## Test
 To run the tests for all modules:
